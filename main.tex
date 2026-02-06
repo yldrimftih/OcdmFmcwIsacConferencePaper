@@ -9,7 +9,6 @@
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{booktabs}
-
 % -------------------- BibLaTeX --------------------
 \usepackage[
 backend=biber,
@@ -235,23 +234,9 @@ sorting=none
 
         \subsection{Frame Structure Design}
 
-            A critical consideration in OCDM-FMCW waveform design is the frame structure that determines how communication and sensing symbols are multiplexed in time. Classical ISAC frame structures often suggest separate time intervals for sensing and communication symbols (Fig. \ref{fig:classical_frame}). However, this approach causes Inter-Symbol Interference (ISI) for OCDM due to the properties of the Fresnel transform, which requires careful handling of symbol boundaries.
+            A critical consideration in OCDM-FMCW waveform design is the frame structure that determines how communication and sensing symbols are multiplexed in time. Classical OFDM-based ISAC frame structures often use comb-type for sensing and communication symbols. However, this approach causes Inter-Symbol Interference (ISI) for OCDM due to the properties of the Fresnel transform, which requires careful handling of symbol boundaries.
 
-            \begin{figure}[!t]
-                \centering
-                \includegraphics[width=1.5in]{figures/broken_frame_structure.jpg}
-                \caption{Classical frame structure with separate sensing and communication time intervals.}
-                \label{fig:classical_frame}
-            \end{figure}
-
-            \begin{figure}[!t]
-                \centering
-                \includegraphics[width=1.5in]{figures/proposed_frame_structure.jpg}
-                \caption{Proposed OCDM-FMCW frame structure with optimized symbol separation.}
-                \label{fig:proposed_frame}
-            \end{figure}
-
-            We propose an alternative frame structure specifically designed for OCDM-FMCW, illustrated in Fig. \ref{fig:proposed_frame}. In this design, sensing and communication symbols are separated within each frame, but the transition between symbol types is managed to maintain the orthogonality properties of OCDM symbols. This structure minimizes ISI while optimizing resource utilization for both communication and sensing functions.
+            We propose an alternative block-type frame structure specifically designed for OCDM-FMCW. In this design, sensing and communication symbols are separated within each frame, but the transition between symbol types is managed to maintain the orthogonality properties of OCDM symbols. This structure minimizes ISI while optimizing resource utilization for both communication and sensing functions.
 
             The proposed frame structure leverages the fact that OCDM symbols can be designed with appropriate cyclic prefixes and guard intervals that account for both multipath delay spread and radar echo delays. By carefully coordinating these parameters, we can ensure that:
 
@@ -263,23 +248,23 @@ sorting=none
 
         \subsection{Transmitter and Receiver Architecture}
 
-            The transmitter architecture for the proposed OCDM-FMCW system is shown in Fig. \ref{fig:transmitter}. Data bits are first mapped to constellation symbols (QPSK or 16-QAM in our implementation). These symbols are then processed through the Fresnel transform to generate OCDM chirp waveforms. Simultaneously, FMCW chirp signals are generated according to (\ref{eq:ocdm_fmcw}). The OCDM and FMCW signals are combined with appropriate power allocation controlled by $P_c$, and a cyclic prefix is added before digital-to-analog conversion and RF upconversion.
+            %The transmitter architecture for the proposed OCDM-FMCW system is shown in Fig. \ref{fig:transmitter}. Data bits are first mapped to constellation symbols (QPSK or 16-QAM in our implementation). These symbols are then processed through the Fresnel transform to generate OCDM chirp waveforms. Simultaneously, FMCW chirp signals are generated according to (\ref{eq:ocdm_fmcw}). The OCDM and FMCW signals are combined with appropriate power allocation controlled by $P_c$, and a cyclic prefix is added before digital-to-analog conversion and RF upconversion.
 
-            \begin{figure}[!t]
+            \begin{figure*}
                 \centering
-                \includegraphics[width=3.5in]{figures/transmitter.jpg}
-                \caption{OCDM-FMCW transmitter architecture with dual-path signal generation.}
+                \includegraphics[width=1\linewidth]{figures/transceiver.pdf}
+                \caption{OCDM-FMCW transceiver architecture with dual-path signal generation.}
                 \label{fig:transmitter}
-            \end{figure}
+            \end{figure*}
 
-            \begin{figure}[!t]
-                \centering
-                \includegraphics[width=3.5in]{figures/receiver.jpg}
-                \caption{OCDM-FMCW receiver architecture with parallel communication and sensing processing.}
-                \label{fig:receiver}
-            \end{figure}
+            % \begin{figure}[!t]
+            %     \centering
+            %     \includegraphics[width=3.5in]{figures/receiver.jpg}
+            %     \caption{OCDM-FMCW receiver architecture with parallel communication and sensing processing.}
+            %     \label{fig:receiver}
+            % \end{figure}
 
-            The receiver architecture, illustrated in Fig. \ref{fig:receiver}, performs both communication demodulation and sensing processing. After RF downconversion and analog-to-digital conversion, the cyclic prefix is removed. The signal is then split into two processing paths: (1) the communication path applies the Fresnel transform, channel estimation using pilot symbols, equalization, and symbol detection; (2) the sensing path processes the FMCW component to extract range, velocity, and angle information through 3D FFT-based algorithms as detailed in Section VI-B.
+            %The receiver architecture, illustrated in Fig. \ref{fig:receiver}, performs both communication demodulation and sensing processing. After RF downconversion and analog-to-digital conversion, the cyclic prefix is removed. The signal is then split into two processing paths: (1) the communication path applies the Fresnel transform, channel estimation using pilot symbols, equalization, and symbol detection; (2) the sensing path processes the FMCW component to extract range, velocity, and angle information through 3D FFT-based algorithms as detailed in Section VI-B.
 
 
     \section{Simulation Results}
@@ -288,11 +273,11 @@ sorting=none
             
             \subsubsection{Scenario 1: Static Channel Performance}
 
-                Fig. \ref{fig:static_ber} presents BER performance comparison between OFDM and OCDM in the baseline static channel scenario. Both systems employ identical parameters: 2048 subcarriers/chirps, cyclic prefix length of 512 samples (CP factor 1/4), and pilot ratio of 1/10 subcarriers. Two modulation schemes are evaluated: QPSK and 16-QAM.
+                Fig. \ref{fig:static_ber} presents BER performance comparison between OFDM and OCDM in the baseline static channel scenario. Both systems employ identical parameters: 512 subcarriers/chirps, cyclic prefix length of 128 samples (CP factor 1/4), and pilot ratio of 1/10 subcarriers. Two modulation schemes are evaluated: QPSK and 16-QAM.
 
                 \begin{figure}[!t]
                     \centering
-                    \includegraphics[width=3.5in]{figures/scenario1.jpg}
+                    \includegraphics[width=2.5in]{figures/scenario1.jpg}
                     \caption{BER performance comparison between OFDM and OCDM in static frequency-selective Rayleigh fading channel.}
                     \label{fig:static_ber}
                 \end{figure}
@@ -305,7 +290,7 @@ sorting=none
 
                 \begin{figure}[!t]
                     \centering
-                    \includegraphics[width=3.5in]{figures/scenario2.jpg}
+                    \includegraphics[width=2.5in]{figures/scenario2.jpg}
                     \caption{BER performance when echo delay is within cyclic prefix, showing diversity gain effect.}
                     \label{fig:echo_diversity}
                 \end{figure}
@@ -318,7 +303,7 @@ sorting=none
 
                 \begin{figure}[!t]
                     \centering
-                    \includegraphics[width=3.5in]{figures/scenario3.jpg}
+                    \includegraphics[width=2.5in]{figures/scenario3.jpg}
                     \caption{BER performance versus mobile velocity for OFDM and OCDM in doubly-selective channel using Jakes model.}
                     \label{fig:mobility_ber}
                 \end{figure}
@@ -355,16 +340,7 @@ sorting=none
                     \end{tabular}
                 \end{table}
 
-                For a single target scenario (Range: 53.00 m, Velocity: 10.80 m/s, Angle: 24.07°), the OFDM sensing system achieves estimates of Range: 52.50 m, Velocity: 10.46 m/s, and Angle: 24.06° (Fig. \ref{fig:ofdm_single}). The range error of 0.50 m and velocity error of 0.34 m/s represent acceptable performance, with angle estimation being particularly accurate.
-
-                \begin{figure}[!t]
-                    \centering
-                    \includegraphics[width=3.5in]{figures/ofdm_single_target.png}
-                    \caption{OFDM sensing range-Doppler-angle estimation for single target scenario.}
-                    \label{fig:ofdm_single}
-                \end{figure}
-
-                However, in multi-target scenarios, OFDM sensing faces significant challenges. Fig. \ref{fig:ofdm_multi} shows results for four targets. While Targets 1 and 2 are estimated reasonably well (Target 1: 97.50 m vs. 96.41 m actual; Target 2: 52.50 m vs. 51.85 m actual), Targets 3 and 4 exhibit severe estimation errors. The estimated ranges for Targets 3 and 4 (1635 m and 1590 m) are completely erroneous compared to actual values (140.89 m and 24.67 m). Similarly, velocity estimates for these targets (2014 m/s and 2040 m/s) are physically impossible.
+                In multi-target scenarios, OFDM sensing faces significant challenges. Fig. \ref{fig:ofdm_multi} shows results for four targets. While Targets 1 and 2 are estimated reasonably well (Target 1: 97.50 m vs. 96.41 m actual; Target 2: 52.50 m vs. 51.85 m actual), Targets 3 and 4 exhibit severe estimation errors. The estimated ranges for Targets 3 and 4 (1635 m and 1590 m) are completely erroneous compared to actual values (140.89 m and 24.67 m). Similarly, velocity estimates for these targets (2014 m/s and 2040 m/s) are physically impossible.
 
                 \begin{figure}[!t]
                     \centering
@@ -377,7 +353,7 @@ sorting=none
 
                 \begin{figure}[!t]
                     \centering
-                    \includegraphics[width=3.5in]{figures/ofdm_af.jpg}
+                    \includegraphics[width=2.5in]{figures/ofdm_af.jpg}
                     \caption{OFDM ambiguity function showing high sidelobes and range-Doppler ambiguities.}
                     \label{fig:ofdm_ambiguity}
                 \end{figure}
@@ -397,7 +373,7 @@ sorting=none
 
             \begin{figure}[!t]
                 \centering
-                \includegraphics[width=3.5in]{figures/ocdm_af_block.jpg}
+                \includegraphics[width=2.5in]{figures/ocdm_af_block.jpg}
                 \caption{OCDM ambiguity function with block pilot allocation pattern.}
                 \label{fig:ocdm_block_ambiguity}
             \end{figure}
@@ -406,7 +382,7 @@ sorting=none
 
             \begin{figure}[!t]
                 \centering
-                \includegraphics[width=3.5in]{figures/ocdm_af_comb.jpg}
+                \includegraphics[width=2.5in]{figures/ocdm_af_comb.jpg}
                 \caption{OCDM ambiguity function with comb pilot allocation pattern.}
                 \label{fig:ocdm_comb_ambiguity}
             \end{figure}
@@ -426,7 +402,7 @@ sorting=none
 
             \begin{figure}[!t]
                 \centering
-                \includegraphics[width=3.5in]{figures/fmcw_af.jpg}
+                \includegraphics[width=2.5in]{figures/fmcw_af.jpg}
                 \caption{Proposed OCDM-FMCW ambiguity function with block pilot allocation showing improved characteristics.}
                 \label{fig:ocdm_fmcw_ambiguity}
             \end{figure}
