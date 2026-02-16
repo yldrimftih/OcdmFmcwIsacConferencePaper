@@ -2,7 +2,7 @@
 \IEEEoverridecommandlockouts
 
 %--------------------- Version Information --------------------
-% Version: 1.2.0
+% Version: 1.3.0
 % Date: 2026-02-13
 %%-------------------------------------------------------------
 
@@ -60,13 +60,17 @@ sorting=none
         integrated sensing and communication (ISAC) systems enable simultaneous information transmission and environmental sensing using shared hardware resources \cite{beyond_6g}, offering compelling advantages for autonomous vehicles, smart cities, and defense operations \cite{use_cases, isac_military_purpose}. 
         These applications demand robust waveform designs capable of operating in challenging environments characterized by high mobility and strong clutter.
 
-        Moreover, current 3GPP discussions indicate that OFDM-based waveforms are expected to remain the baseline for 6G systems, which have attracted growing research interest for ISAC applications \cite{beyond_6g, interference}. However, OFDM exhibits fundamental limitations in high-mobility scenarios. 
-        First, it is highly sensitive to Doppler effects; frequency offsets destroy subcarrier orthogonality, leading to severe inter-carrier interference (ICI) \cite{ofdm_drawbacks}. For instance, at a carrier frequency of 3.5 GHz and velocity of 500 km/h, the Doppler shift reaches approximately 1.6 kHz, which represents a significant fraction of typical subcarrier spacings \cite{3GPP_TS_38_201}. 
-        Second, OFDM signals exhibit high range sidelobes in their ambiguity functions, which can mask weak targets near strong reflectors in cluttered environments \cite{ici_effect, interference}. Furthermore, the high peak-to-average power ratio (PAPR) of OFDM requires significant amplifier back-off, reducing power efficiency \cite{ofdm_papr, ofdm_fmcw}.
-
-        To address these challenges, orthogonal chirp division multiplexing (OCDM) which is OFDM-based is considered as an alternative ISAC waveform \cite{ocdm_reference_paper}. Utilizing chirp signals via the Fresnel transform, OCDM provides inherent robustness against Doppler-induced ICI. 
-        In this study, we propose a novel hybrid OCDM-FMCW waveform for 6G networks that leverages the advantages of both schemes to enhance communication in high-mobility channels while improving sensing resolution. While this study focuses on the spectral and sensing characterization of the proposed hybrid waveform, a detailed PAPR performance analysis is deferred to future work the current scope and is deferred to future work.
+        Moreover, current 3GPP discussions indicate that OFDM-based waveforms are expected to remain the baseline for 6G systems, which have attracted growing research interest for ISAC applications \cite{beyond_6g, interference}. However, OFDM has has fundamental and critical limitations for the ISAC applications. 
         
+        First, it is highly sensitive to Doppler effects. Frequency offsets destroy OFDM's subcarrier orthogonality, leading to severe inter-carrier interference (ICI) \cite{ofdm_drawbacks}. For instance, at a carrier frequency of 3.5 GHz and velocity of 500 km/h, the Doppler shift reaches approximately 1.6 kHz, which represents a significant fraction of typical subcarrier spacings \cite{3GPP_TS_38_201}. 
+        
+        Second, in an ISAC system, OFDM faces another critical limitation when sensing echoes interfere with the communication signal. The superposition of these creates frequency-selective interference patterns. At subcarriers of the OFDM experiencing deep fades due to destructive interference between the communication signal and sensing echo, OFDM's symbol-per-subcarrier mapping leads to irreducible error floors since these affected symbols cannot be recovered through equalization alone.
+        
+        Third, OFDM signals exhibit high range sidelobes in their ambiguity functions, which can mask weak targets near strong reflectors in cluttered environments \cite{ici_effect, interference}. Furthermore, the high peak-to-average power ratio (PAPR) of the OFDM requires significant amplifier back-off, reducing power efficiency \cite{ofdm_papr, ofdm_fmcw}.
+
+        To address these challenges, orthogonal chirp division multiplexing (OCDM), which is an OFDM-based, is considered as an alternative ISAC waveform \cite{ocdm_reference_paper}. Utilizing chirp signals via the Fresnel transform, OCDM provides inherent robustness against Doppler-induced ICI. 
+        In this study, we propose a novel hybrid OCDM-FMCW waveform for 6G networks that leverages the advantages of both schemes to enhance communication in high-mobility channels while improving sensing resolution. While this study focuses on the spectral and sensing characterization of the proposed hybrid waveform, a detailed PAPR performance analysis is deferred to future work.
+
         The main contributions of this study are as follows:
         \begin{itemize}
             \item Comprehensive analysis of OFDM limitations in monostatic ISAC scenarios, including static channels, echo interference, and high-mobility environments,
@@ -74,8 +78,8 @@ sorting=none
             \item Proposal and evaluation of a novel OCDM-FMCW frame structure optimized for ISAC applications,
             \item Demonstration of sensing performance including range-Doppler-angle estimation and ambiguity function analysis.
         \end{itemize}
-
-        This paper is organized as follows; Section II presents the system model and problem formulation, Section III presents the proposed OCDM-FMCW waveform design, Section IV discusses simulation results for both communication and sensing performance, and Section V concludes the paper and outlines key features of OCDM-FMCW.
+    
+        This paper is organized as follows; Section II presents the system model, Section III presents the proposed OCDM-FMCW waveform design, Section IV discusses simulation results for both communication and sensing performance, and Section V concludes the paper and outlines key features of OCDM-FMCW.
     
     % \section{Drawbacks of OFDM in ISAC Applications}
         % Despite its widespread adoption in communication systems, OFDM presents several fundamental limitations when applied to ISAC systems, particularly in high-mobility scenarios \cite{mobile_channel_estimation_reference_ofdm}. This section systematically analyzes these drawbacks.
@@ -98,7 +102,7 @@ sorting=none
 % 
             % OFDM signals suffer from high Peak-to-Average Power Ratio (PAPR) due to the constructive addition of multiple subcarriers in the time domain \cite{ofdm_fmcw}. High PAPR forces power amplifiers to operate with significant back-off from their saturation point to avoid nonlinear distortion, reducing power efficiency. In battery-powered mobile platforms or power-constrained defence systems, this inefficiency is particularly undesirable. Moreover, for sensing applications requiring maximum transmit power to achieve long detection ranges, PAPR-induced power limitations directly compromise system performance.
 
-    \section{System Model and Problem Formulation}
+    \section{System Model}
         \subsection{Scenario Description}
             We consider a monostatic ISAC configuration in an urban environment (Fig. \ref{fig:urban_scenario}), where a base station (BS) serves dual functions: (1) communicating with User Equipment (UE) using multicarrier waveforms, and (2) sensing the environment via echoes from an unmanned aerial vehicle (UAV). While the figure depicts a multi-user network for context, this study focuses on single-user performance characterization.
             \begin{figure}[h!]
@@ -108,9 +112,7 @@ sorting=none
                 \label{fig:urban_scenario}
             \end{figure}
 
-            In ISAC systems, OFDM faces a critical limitation when sensing echoes interfere with the communication signal: the superposition creates frequency-selective interference patterns. At subcarriers experiencing deep fades due to destructive interference between the communication signal and sensing echo, OFDM's symbol-per-subcarrier mapping leads to irreducible error floors since these affected symbols cannot be recovered through equalization alone.
-
-            The time-domain transmitted signal $x[n]$ yields received signal $y[n]$ in a multipath channel with potential radar echo interference:
+            The received signal $y[n]$ in a multipath channel subject to potential radar echo interference can be modelled as:
 
             \begin{equation}
                 y[n] = \sum_{\ell=0}^{L-1} h[n,\ell]x[n-\tau_\ell] + z[n] + w[n]
