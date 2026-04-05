@@ -612,6 +612,9 @@ ylim([-60 0]); xlim([-600 600]);
 
 fprintf('Ambiguity Function plotted (Doppler cut based on CPI).\n');
 
+% Save the variables needed for the Ambiguity Function plots
+save('simulation_results.mat', 'v_axis_kmh', 'ac_doppler', 'range_axis_amb', 'ac_range');
+
 %% FUNCTIONS
 
 function zc_seq = generate_zadoff_chu(N, u)

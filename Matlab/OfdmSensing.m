@@ -66,6 +66,8 @@ Lambda           = SpeedOfLight / CarrierFrequency;
 %DopplerShift     = VelocityInKmh/3.6 * (CarrierFrequency / SpeedOfLight); % Doppler shift in Hz (0 for static scenario)
 DopplerShift     = 0;                          % Doppler shift in Hz (0 for static scenario)
 
+Sensing = true; % Set to true to enable ISAC Sensing module
+
 rayleigh_chan = comm.RayleighChannel(...
     'SampleRate', 20e6, ...
     'PathDelays',PathDelays , ...                % Taps at 0, 200, 500, 1200 ns
@@ -212,7 +214,7 @@ for mod_idx = 1:length(ModOrderArr)
             
             % 3. Total Received Signal
             % y[n] = Comm_Signal (Faded) + Echoes + Noise
-            rx_signal_no_noise = tx_signal_faded + echo_signal_total;
+            rx_signal_no_noise = tx_signal_faded ; %+ echo_signal_total;
 
             % 4. Add Noise (AWGN)
             % 'measured' parametresi, ekolarla gücü artan sinyalin SNR'ını doğru ayarlar.
@@ -255,7 +257,7 @@ end
 
 fprintf('\nBER Simulation Complete.\n');
 
-save('../SimulationResultsMatFiles/no_mobility_with_echo_ofdm_ber.mat', 'BER_results', 'SNR_range_dB');
+% save('../SimulationResultsMatFiles/no_mobility_with_echo_ofdm_ber.mat', 'BER_results', 'SNR_range_dB');
 
 %% BER Plot - Multiple Modulation Orders
 figure('Position', [100 100 1000 600]);
