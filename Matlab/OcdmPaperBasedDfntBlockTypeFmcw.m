@@ -55,281 +55,161 @@ BER_results = zeros(length(M_list), length(SNR_dB));
 %% Generate Zadoff-Chu Preamble (Size: N - Sync için)
 zc_sequence = generate_zadoff_chu(N, ZC_ROOT);
 
-% Main simulation loop
-for mod_idx = 1:length(M_list)
-    M = M_list(mod_idx);
-    k = log2(M);
-    fprintf('Simulating M-%d QAM with FMCW Len: %d...\n', M, FMCWLength);
-    
-    for snr_idx = 1:length(SNR_dB)
-        bit_errors = 0;
-        total_bits = 0;
-        
-        for frame = 1:num_frames
-            try
-                reset(rayleigh_chan);
+Communication = false;
 
-                %% --- TRANSMITTER (Flexible TDM Architecture) ---
-                % 1. Data Generation (Size: N)
-                data_bits = randi([0 1], N*k, 1);
-                data_symbols = bi2de(reshape(data_bits, k, [])', 'left-msb');
-                mod_syms = qammod(data_symbols, M, 'UnitAveragePower', true);
-                
-                % 2. OCDM Modulation (Size: N)
-                ocdm_data_time = idfnt(mod_syms, N);
-                
-                % 3. Frame Construction
-                % Yapı: | Preamble(N) | CP_FMCW | FMCW_Body | CP_Data | Data_Body |
-                
-                % FMCW Block (Yeni değişkenlerle)
-                fmcw_cp_block = [fmcw_pilot_time(end-CPFMCWLen+1:end); fmcw_pilot_time];
-                
-                % Data Block (Eski değişkenlerle)
-                data_cp_block = [ocdm_data_time(end-cp_len+1:end); ocdm_data_time];
-                
-                % Total Frame
-                tx_signal = [zc_sequence; fmcw_cp_block; data_cp_block];
-                
-                %% --- CHANNEL ---
-                [tx_signal_faded, path_gains] = rayleigh_chan(tx_signal);
+if Communication 
+    % Main simulation loop
+    for mod_idx = 1:length(M_list)
+        M = M_list(mod_idx);
+        k = log2(M);
+        fprintf('Simulating M-%d QAM with FMCW Len: %d...\n', M, FMCWLength);
 
-                % Debug için kanal (gerçek değer)
-                h_channel = zeros(channel_taps + 50, 1); 
-                delay_indices = round(PathDelays * Bandwidth) + 1;
-                h_channel(delay_indices) = path_gains(1, :).'; 
+        for snr_idx = 1:length(SNR_dB)
+            bit_errors = 0;
+            total_bits = 0;
+
+            for frame = 1:num_frames
+                try
+                    reset(rayleigh_chan);
+
+                    %% --- TRANSMITTER (Flexible TDM Architecture) ---
+                    % 1. Data Generation (Size: N)
+                    data_bits = randi([0 1], N*k, 1);
+                    data_symbols = bi2de(reshape(data_bits, k, [])', 'left-msb');
+                    mod_syms = qammod(data_symbols, M, 'UnitAveragePower', true);
+
+                    % 2. OCDM Modulation (Size: N)
+                    ocdm_data_time = idfnt(mod_syms, N);
+
+                    % 3. Frame Construction
+                    % Yapı: | Preamble(N) | CP_FMCW | FMCW_Body | CP_Data | Data_Body |
+
+                    % FMCW Block (Yeni değişkenlerle)
+                    fmcw_cp_block = [fmcw_pilot_time(end-CPFMCWLen+1:end); fmcw_pilot_time];
+
+                    % Data Block (Eski değişkenlerle)
+                    data_cp_block = [ocdm_data_time(end-cp_len+1:end); ocdm_data_time];
+
+                    % Total Frame
+                    tx_signal = [zc_sequence; fmcw_cp_block; data_cp_block];
+
+                    %% --- CHANNEL ---
+                    [tx_signal_faded, path_gains] = rayleigh_chan(tx_signal);
+
+                    % Debug için kanal (gerçek değer)
+                    h_channel = zeros(channel_taps + 50, 1); 
+                    delay_indices = round(PathDelays * Bandwidth) + 1;
+                    h_channel(delay_indices) = path_gains(1, :).'; 
+
+                    % Add Noise
+                    sig_power  = mean(abs(tx_signal_faded).^2);
+                    SNR_linear = 10^(SNR_dB(snr_idx)/10);
+                    noise_sigma = sqrt(sig_power/SNR_linear/2);
+                    rx_signal = tx_signal_faded + noise_sigma * (randn(size(tx_signal_faded)) + 1j*randn(size(tx_signal_faded)));
+
+                    %% --- RECEIVER ---
+
+                    % 1. SYNCHRONIZATION (via Zadoff-Chu)
+                    [acor, lag] = xcorr(rx_signal, zc_sequence);
+                    [~, I] = max(abs(acor));
+                    start_idx = lag(I) + 1;
+
+                    % Boundary Check (Updated for new lengths)
+                    frame_total_len = length(zc_sequence) + length(fmcw_cp_block) + length(data_cp_block);
+                    if start_idx < 1 || (start_idx + frame_total_len - length(zc_sequence)) > length(rx_signal)
+                        continue; 
+                    end
+
+                    % 2. FRAME EXTRACTION (Flexible Indices)
+                    % ZC bitişi
+                    idx_ptr = start_idx + length(zc_sequence);
+
+                    % A) FMCW Extraction
+                    fmcw_start = idx_ptr; 
+                    % CP atla, Body al (Length: FMCWLength)
+                    rx_fmcw_chunk = rx_signal(fmcw_start + CPFMCWLen : fmcw_start + CPFMCWLen + FMCWLength - 1);
+
+                    % Pointer'ı ilerlet (Tüm FMCW bloğu kadar)
+                    idx_ptr = idx_ptr + length(fmcw_cp_block);
+
+                    % B) Data Extraction
+                    data_start = idx_ptr;
+                    % CP atla, Body al (Length: N)
+                    rx_data_chunk = rx_signal(data_start + cp_len : data_start + cp_len + N - 1);
+
+                    % 3. CHANNEL ESTIMATION (Size: FMCWLength -> Convert to N)
+                    rx_fmcw_freq = fft(rx_fmcw_chunk); % Size: FMCWLength
+
+                    % LS Estimation (FMCW grid üzerinde)
+                    H_est_fmcw_grid = rx_fmcw_freq ./ fmcw_pilot_freq_ref;
+
+                    % [KRITİK ADIM]: Boyut Dönüşümü (FMCWLength -> N)
+                    % Kanalı zaman alanına (Impulse Response) çevir
+                    h_imp = ifft(H_est_fmcw_grid); 
+
+                    % Zaman alanında "N" boyutuna oturt (Zero Padding veya Truncation)
+                    h_imp_data_grid = zeros(N, 1);
+
+                    % Mevcut tap'leri kopyala (Kanal boyunu aşmamaya dikkat et)
+                    copy_len = min([length(h_imp), N, channel_taps+10]); 
+                    h_imp_data_grid(1:copy_len) = h_imp(1:copy_len);
+
+                    % Tekrar Frekans alanına geç (Artık N boyutunda!)
+                    H_est_final = fft(h_imp_data_grid);
+
+                    % 4. EQUALIZATION (MMSE on Data Block)
+                    ocdm_est_time = fde_mmse(rx_data_chunk, H_est_final, N, SNR_linear);
                 
-                % Add Noise
-                sig_power  = mean(abs(tx_signal_faded).^2);
-                SNR_linear = 10^(SNR_dB(snr_idx)/10);
-                noise_sigma = sqrt(sig_power/SNR_linear/2);
-                rx_signal = tx_signal_faded + noise_sigma * (randn(size(tx_signal_faded)) + 1j*randn(size(tx_signal_faded)));
-                
-                %% --- RECEIVER ---
-                
-                % 1. SYNCHRONIZATION (via Zadoff-Chu)
-                [acor, lag] = xcorr(rx_signal, zc_sequence);
-                [~, I] = max(abs(acor));
-                start_idx = lag(I) + 1;
-                
-                % Boundary Check (Updated for new lengths)
-                frame_total_len = length(zc_sequence) + length(fmcw_cp_block) + length(data_cp_block);
-                if start_idx < 1 || (start_idx + frame_total_len - length(zc_sequence)) > length(rx_signal)
-                    continue; 
-                end
-                
-                % 2. FRAME EXTRACTION (Flexible Indices)
-                % ZC bitişi
-                idx_ptr = start_idx + length(zc_sequence);
-                
-                % A) FMCW Extraction
-                fmcw_start = idx_ptr; 
-                % CP atla, Body al (Length: FMCWLength)
-                rx_fmcw_chunk = rx_signal(fmcw_start + CPFMCWLen : fmcw_start + CPFMCWLen + FMCWLength - 1);
-                
-                % Pointer'ı ilerlet (Tüm FMCW bloğu kadar)
-                idx_ptr = idx_ptr + length(fmcw_cp_block);
-                
-                % B) Data Extraction
-                data_start = idx_ptr;
-                % CP atla, Body al (Length: N)
-                rx_data_chunk = rx_signal(data_start + cp_len : data_start + cp_len + N - 1);
-                
-                % 3. CHANNEL ESTIMATION (Size: FMCWLength -> Convert to N)
-                rx_fmcw_freq = fft(rx_fmcw_chunk); % Size: FMCWLength
-                
-                % LS Estimation (FMCW grid üzerinde)
-                H_est_fmcw_grid = rx_fmcw_freq ./ fmcw_pilot_freq_ref;
-                
-                % [KRITİK ADIM]: Boyut Dönüşümü (FMCWLength -> N)
-                % Kanalı zaman alanına (Impulse Response) çevir
-                h_imp = ifft(H_est_fmcw_grid); 
-                
-                % Zaman alanında "N" boyutuna oturt (Zero Padding veya Truncation)
-                h_imp_data_grid = zeros(N, 1);
-                
-                % Mevcut tap'leri kopyala (Kanal boyunu aşmamaya dikkat et)
-                copy_len = min([length(h_imp), N, channel_taps+10]); 
-                h_imp_data_grid(1:copy_len) = h_imp(1:copy_len);
-                
-                % Tekrar Frekans alanına geç (Artık N boyutunda!)
-                H_est_final = fft(h_imp_data_grid);
-                
-                % 4. EQUALIZATION (MMSE on Data Block)
-                ocdm_est_time = fde_mmse(rx_data_chunk, H_est_final, N, SNR_linear);
-            
-                % 5. DEMODULATION (IDFnT Size: N)
-                demod_syms = dfnt(ocdm_est_time, N);                
-                
-                % 6. BER Calc
-                rx_syms = qamdemod(demod_syms, M, 'UnitAveragePower', true);
-                rx_bits = de2bi(rx_syms, k, 'left-msb')';
-                bit_errors = bit_errors + sum(data_bits ~= rx_bits(:));
-                total_bits = total_bits + N*k;
-                
-            catch ME
-                % disp(ME.message);
-                continue;
-            end
-        end
-        BER_results(mod_idx, snr_idx) = bit_errors / max(total_bits, 1);
-        fprintf('  SNR = %d dB, BER = %.2e\n', SNR_dB(snr_idx), BER_results(mod_idx, snr_idx));
-    end
-end
+                    % 5. DEMODULATION (IDFnT Size: N)
+                    demod_syms = dfnt(ocdm_est_time, N);                
 
-%% Plot Results
-colors = {'r', 'b', 'g', 'm', 'c', 'k'};
-markers = {'o', 's', '^', 'd', 'v', '*'};
+                    % 6. BER Calc
+                    rx_syms = qamdemod(demod_syms, M, 'UnitAveragePower', true);
+                    rx_bits = de2bi(rx_syms, k, 'left-msb')';
+                    bit_errors = bit_errors + sum(data_bits ~= rx_bits(:));
+                    total_bits = total_bits + N*k;
 
-% 1. BER
-figure;
-for i = 1:length(M_list)
-    semilogy(SNR_dB, BER_results(i,:), '-', 'Color', colors{i}, 'Marker', markers{i}, ...
-             'LineWidth', 2, 'MarkerSize', 8, 'DisplayName', sprintf('%d-QAM', M_list(i)));
-    hold on;
-end
-grid on; legend('QPSK','16-QAM'); title(['BER Performance (FMCWLen=' num2str(FMCWLength) ', DataLen=' num2str(N) ')']);
-xlabel('SNR (dB)'); ylabel('BER');
-
-% 2. Constellations
-figure;
-plot(real(mod_syms), imag(mod_syms), 'bo'); 
-title('Tx Constellation'); axis equal; grid on;
-
-figure;
-plot(real(demod_syms), imag(demod_syms), 'go'); 
-title('Rx Equalized Constellation'); axis equal;
-xlim([-1.5 1.5]); ylim([-1.5 1.5]); grid on;
-
-% 3. Channel Estimation Validation
-figure;
-f_data = linspace(-0.5, 0.5, N);
-plot(f_data, fftshift(abs(fft(h_channel, N))), 'b-', 'LineWidth', 2); hold on;
-plot(f_data, fftshift(abs(H_est_final)), 'g--', 'LineWidth', 2);
-legend('True Channel', 'Resized FMCW Estimate'); title('Channel Est (Interpolated to Data Grid)'); grid on;
-
-fprintf('\n========== ISAC SENSING MODULE STARTED (FMCW-TDM BASED) ==========\n');
-
-%% 1. Sensing Parameters & Configuration
-% Referans koddan alınan parametreler
-CarrierFreq     = 3.5e9;              % 3.5 GHz
-N_Rx_Sensing    = 8;                  % Alıcı Anten Sayısı (ULA)
-d_lambda        = 0.5;                % Anten aralığı (lambda/2)
-Sensing_SNR     = 20;                 % Sensing SNR (dB)
-NumberOfTargets = 4;                  % Hedef Sayısı
-
-% --- Zamanlama ve Çözünürlük Hesapları ---
-% Frame Yapısı: [ZC | FMCW_CP | FMCW_Body | Data_CP | Data_Body]
-% Radar PRF (Pulse Repetition Frequency) tüm frame süresine bağlıdır.
-len_zc   = length(zc_sequence);
-len_fmcw = CPFMCWLen + FMCWLength;
-len_data = cp_len + N;
-
-total_samples_frame = len_zc + len_fmcw + len_data;
-T_sample = 1 / Bandwidth;
-T_frame  = total_samples_frame * T_sample; % PRI (Pulse Repetition Interval)
-
-SpeedOfLight = 3e8;
-Lambda       = SpeedOfLight / CarrierFreq;
-subcarrier_spacing = Bandwidth / FMCWLength; % Dikkat: FMCW boyutu üzerinden
-
-% Sensing CPI (Coherent Processing Interval)
-NUM_SENSING_FRAMES = 256; 
-
-R_max_unamb = (SpeedOfLight * (1/subcarrier_spacing)) / 2; 
-R_res       = SpeedOfLight / (2 * Bandwidth);              
-
-v_max_unamb = Lambda / (2 * T_frame);                      
-v_res       = Lambda / (2 * (NUM_SENSING_FRAMES * T_frame)); 
-
-fprintf('Sensing Limits:\n');
-fprintf('   Max Range:         %.2f m\n', R_max_unamb);
-fprintf('   Range Res:         %.2f m\n', R_res);
-fprintf('   Max Velocity:      %.2f m/s\n', v_max_unamb);
-fprintf('   Velocity Res:      %.2f m/s\n', v_res);
-
-%% 2. Generate Multiple Targets
-min_sep_range = 20; 
-min_sep_angle = 15; 
-min_sep_vel   = 5;  
-
-target_ranges     = zeros(1, NumberOfTargets);
-target_velocities = zeros(1, NumberOfTargets);
-target_angles     = zeros(1, NumberOfTargets);
-
-rng(42); % Sabit seed
-
-for t = 1:NumberOfTargets
-    valid_target = false;
-    attempts = 0;
-    while ~valid_target && attempts < 5000
-        c_range = 10 + rand * (R_max_unamb*0.8);    
-        c_vel   = 5  + rand * 30;     
-        c_angle = 10 + rand * 70;     
-        
-        too_close = false;
-        if t > 1
-            for p = 1:t-1
-                d_rng = abs(c_range - target_ranges(p));
-                d_ang = abs(c_angle - target_angles(p));
-                if (d_rng < min_sep_range) || (d_ang < min_sep_angle)
-                    too_close = true; break; 
+                catch ME
+                    % disp(ME.message);
+                    continue;
                 end
             end
+            BER_results(mod_idx, snr_idx) = bit_errors / max(total_bits, 1);
+            fprintf('  SNR = %d dB, BER = %.2e\n', SNR_dB(snr_idx), BER_results(mod_idx, snr_idx));
         end
-        if ~too_close
-            valid_target = true;
-            target_ranges(t)     = c_range;
-            target_velocities(t) = c_vel;
-            target_angles(t)     = c_angle;
-        end
-        attempts = attempts + 1;
     end
-    if ~valid_target
-        target_ranges(t)     = 30 + (t-1)*30; 
-        target_velocities(t) = 10 + (t-1)*5;
-        target_angles(t)     = 15 + (t-1)*20; 
+
+    %% Plot Results
+    colors = {'r', 'b', 'g', 'm', 'c', 'k'};
+    markers = {'o', 's', '^', 'd', 'v', '*'};
+
+    % 1. BER
+    figure;
+    for i = 1:length(M_list)
+        semilogy(SNR_dB, BER_results(i,:), '-', 'Color', colors{i}, 'Marker', markers{i}, ...
+                 'LineWidth', 2, 'MarkerSize', 8, 'DisplayName', sprintf('%d-QAM', M_list(i)));
+        hold on;
     end
-    fprintf(' Target %d -> Range: %.2fm | Vel: %.2fm/s | Ang: %.2fdeg\n', ...
-        t, target_ranges(t), target_velocities(t), target_angles(t));
-end
+    grid on; legend('QPSK','16-QAM'); title(['BER Performance (FMCWLen=' num2str(FMCWLength) ', DataLen=' num2str(N) ')']);
+    xlabel('SNR (dB)'); ylabel('BER');
 
-%% 3. Generate Sensing Signal (FMCW Echoes)
-% Izgara Boyutu: [Frekans(FMCWLength) x Zaman(Frame) x Anten]
-rx_sensing_grid = zeros(FMCWLength, NUM_SENSING_FRAMES, N_Rx_Sensing); 
-noise_power_sensing = 10^(-Sensing_SNR/10);
+    % 2. Constellations
+    figure;
+    plot(real(mod_syms), imag(mod_syms), 'bo'); 
+    title('Tx Constellation'); axis equal; grid on;
 
-fprintf('Generating Radar Echoes...\n');
+    figure;
+    plot(real(demod_syms), imag(demod_syms), 'go'); 
+    title('Rx Equalized Constellation'); axis equal;
+    xlim([-1.5 1.5]); ylim([-1.5 1.5]); grid on;
 
-for frame_idx = 1:NUM_SENSING_FRAMES
-    for k_idx = 0:FMCWLength-1
-        
-        % Frekans (FMCWLength boyutuna göre)
-        if k_idx < FMCWLength/2
-            freq_hz = k_idx * subcarrier_spacing;
-        else
-            freq_hz = (k_idx - FMCWLength) * subcarrier_spacing;
-        end
-        
-        % Gönderilen FMCW Pilot Değeri
-        tx_val = fmcw_pilot_freq_ref(k_idx + 1); 
-        
-        sig_sum_vec = zeros(N_Rx_Sensing, 1);
-        
-        for t = 1:NumberOfTargets
-            % Range Phase
-            phase_range = exp(-1j * 2 * pi * freq_hz * (2 * target_ranges(t) / SpeedOfLight));
-            % Doppler Phase (Frame Time üzerinden)
-            phase_doppler = exp(1j * 2 * pi * (2 * target_velocities(t) / Lambda) * ((frame_idx-1) * T_frame));
-            % Angle Phase
-            sv_t = exp(-1j * 2 * pi * d_lambda * (0:N_Rx_Sensing-1)' * sind(target_angles(t)));
-            
-            sig_sum_vec = sig_sum_vec + (tx_val * phase_range * phase_doppler * sv_t);
-        end
-        
-        noise = sqrt(noise_power_sensing/2) * (randn(N_Rx_Sensing, 1) + 1j*randn(N_Rx_Sensing, 1));
-        rx_sensing_grid(k_idx + 1, frame_idx, :) = sig_sum_vec + noise;
-    end
-end
+    % 3. Channel Estimation Validation
+    figure;
+    f_data = linspace(-0.5, 0.5, N);
+    plot(f_data, fftshift(abs(fft(h_channel, N))), 'b-', 'LineWidth', 2); hold on;
+    plot(f_data, fftshift(abs(H_est_final)), 'g--', 'LineWidth', 2);
+    legend('True Channel', 'Resized FMCW Estimate'); title('Channel Est (Interpolated to Data Grid)'); grid on;
+end 
 
 fprintf('\n========== ISAC SENSING MODULE STARTED (FMCW-TDM BASED) ==========\n');
 
@@ -339,7 +219,7 @@ CarrierFreq     = 3.5e9;              % 3.5 GHz
 N_Rx_Sensing    = 8;                  % Alıcı Anten Sayısı (ULA)
 d_lambda        = 0.5;                % Anten aralığı (lambda/2)
 Sensing_SNR     = 20;                 % Sensing SNR (dB)
-NumberOfTargets = 3;                  % Hedef Sayısı
+NumberOfTargets = 4;                  % Hedef Sayısı
 
 % --- Zamanlama ve Çözünürlük Hesapları ---
 % Frame Yapısı: [ZC | FMCW_CP | FMCW_Body | Data_CP | Data_Body]
@@ -532,6 +412,8 @@ for t = 1:NumberOfTargets
     temp_RD_Map(r_min:r_max, v_min:v_max) = 0; 
 end
 
+
+save('ocdm_fmcw_radar.mat', 'target_ranges', 'target_angles', 'est_ranges', 'est_angs', 'target_velocities', 'est_vels');
 % Plotting
 figure('Position', [50, 50, 1500, 500], 'Name', 'OCDM-FMCW Radar Detection Results');
 

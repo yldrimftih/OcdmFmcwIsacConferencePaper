@@ -60,7 +60,7 @@
         
         Third, OFDM signals exhibit high range sidelobes in their ambiguity functions, which can mask weak targets near strong reflectors in cluttered environments \cite{ici_effect, interference}. Furthermore, the high peak-to-average power ratio (PAPR) of OFDM requires significant amplifier back-off, reducing power efficiency \cite{ofdm_papr, ofdm_fmcw}.
 
-        To address these challenges, particularly under high mobility conditions, orthogonal chirp division multiplexing (OCDM), derived from OFDM principles, is proposed as a promising alternative for ISAC applications \cite{ocdm_reference_paper}. Utilizing chirp signals via the Fresnel transform, OCDM provides inherent robustness against Doppler-induced inter-carrier interference (ICI). In parallel, FMCW is widely used in radar due to its simplicity, high range resolution, and robustness \cite{fmcw_radar_reference}. A recent study demonstrates that OFDM-FMCW integration enhances sensing without degrading communication \cite{ofdm_papr}, and this improved sensing accuracy further aids receiver channel estimation \cite{channel_estimation_using_fmcw}. Motivated by these benefits, we propose a novel hybrid OCDM combined with frequency-modulated continuous wave (OCDM-FMCW) waveform for 6G networks. This architecture pairs OCDM’s inherent Doppler resilience with FMCW’s sensing efficiency, leveraging the advantages of both schemes to enhance communication in high-mobility channels while improving sensing resolution.
+        To address these challenges, particularly under high mobility conditions, orthogonal chirp division multiplexing (OCDM), derived from OFDM principles, is proposed as a promising alternative for ISAC applications \cite{ocdm_reference_paper}. Utilizing chirp signals via the Fresnel transform, OCDM provides inherent robustness against Doppler-induced ICI. In parallel, FMCW is widely used in radar due to its simplicity, high range resolution, and robustness \cite{fmcw_radar_reference}. A recent study demonstrates that OFDM-FMCW integration enhances sensing without degrading communication \cite{ofdm_papr}, and this improved sensing accuracy further aids receiver channel estimation \cite{channel_estimation_using_fmcw}. Motivated by these benefits, we propose a novel hybrid OCDM combined with frequency-modulated continuous wave (OCDM-FMCW) waveform for 6G networks. This architecture pairs OCDM’s inherent Doppler resilience with FMCW’s sensing efficiency, leveraging the advantages of both schemes to enhance communication in high-mobility channels while improving sensing resolution.
 
         The main contributions of this study are summarized as: first, we provide a systematic analysis of the key limitations of OFDM in monostatic ISAC settings, with particular emphasis on static channels, echo-induced interference, and high-mobility operation. Second, we present a comparative evaluation of communication and sensing performance for OFDM and OCDM under multipath Rayleigh fading and mobility conditions Third, we introduce and assess a novel OCDM-FMCW frame structure tailored to the requirements of ISAC systems; and fourth, we validate the sensing capability of the proposed design through range-Doppler-angle estimation and ambiguity-function analysis.
     
@@ -286,46 +286,43 @@
                 As mobility increases, OFDM experiences severe BER degradation for both QPSK and 16-QAM due to the Doppler-induced loss of subcarrier orthogonality. Conversely, OCDM exhibits enhanced robustness to high Doppler spreads by leveraging its chirp-based signal structure. Specifically, at a velocity of 300 km/h, OCDM QPSK maintains a BER of approximately $10^{-3}$, outperforming OFDM by nearly two orders of magnitude. While performance naturally degrades for both waveforms at extreme velocities up to 500 km/h, OCDM consistently demonstrates superior communication resilience across the evaluated mobility range.
         
         \subsection{Sensing Performance}
-        
-            \subsubsection{Radar Sensing Analysis}
-                To establish a baseline, we evaluate the multi-target sensing capabilities of the waveforms using the configuration detailed in Table \ref{tab:sim_params}. 
+            Fig. \ref{fig:multi_waveform_sensing} compares the root mean square error (RMSE) of range, velocity, and angle estimates for OCDM-FMCW and OFDM across four targets at varying SNR levels. All targets share identical velocities and angles of arrival, differing only in range and radar cross-section as specified in Table \ref{tab:sim_params}.
 
-                Fig. \ref{fig:multi_waveform_sensing} compares the range-Doppler-angle estimation performance across three different approaches. As shown in Fig. \ref{fig:ofdm_multi}, standard OFDM sensing faces severe limitations. While proximal targets (Targets 1 and 2) are reasonably estimated, the waveform completely fails for Targets 3 and 4, yielding physically impossible range and velocity values due to severe Doppler ambiguity and inter-carrier interference.
-                
-                To isolate the structural benefits of OCDM, we next evaluate a block-type Zadoff-Chu pilot-based OCDM approach (Fig. \ref{fig:ocdm_multi}). Although this method demonstrates superior robustness to Doppler shifts compared to OFDM, pure pilot-based OCDM sensing is fundamentally bottlenecked by inherent range ambiguity issues. 
-                
-                Finally, Fig. \ref{fig:ocdm_fmcw_sensing} demonstrates the performance of the proposed OCDM-FMCW waveform in a three-target scenario. By integrating the Doppler resilience of OCDM with the superior resolution of FMCW's linear frequency chirp, the proposed waveform eliminates these ambiguities, providing highly accurate and clean range-Doppler-angle estimations.
+            \subsubsection{Range Estimation}
+                As shown in Fig. \ref{fig:range_rmse}, OFDM exhibits high range RMSE floors between 50--100 m regardless of SNR, confirming the severe range ambiguities predicted by its ambiguity function analysis. In contrast, OCDM-FMCW achieves sub-meter accuracy for all targets at SNR $> 0$ dB, with floors ranging from 0.2 m (Target 1) to 0.5 m (Target 4). The variation across targets reflects the range-dependent SNR degradation from radar path loss, yet even the weakest target (Target 3, $-20$ dBsm) achieves approximately 0.3 m accuracy.
 
-                \begin{figure}[ht!]
+            \subsubsection{Velocity Estimation}
+                Fig. \ref{fig:velocity_rmse} reveals that OFDM velocity estimates remain fundamentally ambiguous, with RMSE values between 20--60 m/s across all SNR levels. This behavior stems from the ICI that corrupts Doppler processing in the slow-time dimension. OCDM-FMCW, leveraging its Doppler-resilient chirp structure, converges to floors of approximately 3--4 m/s for all targets. The consistent floor across targets with different RCS values indicates that velocity estimation accuracy is primarily limited by the number of coherent frames $N_f$ rather than target strength.
+
+            \subsubsection{Angle Estimation}
+                The angle RMSE comparison in Fig. \ref{fig:angle_rmse} demonstrates the most pronounced performance gap. OFDM angle estimates saturate at 10--40° due to the corrupted spatial covariance matrix caused by range-Doppler ambiguities propagating into the spatial FFT. OCDM-FMCW achieves angle accuracy below 0.02° at high SNR, approaching the theoretical resolution of the 8-element ULA. The monotonic RMSE decrease with increasing SNR confirms that accurate range-Doppler isolation in the preceding processing stages is essential for reliable angle-of-arrival extraction.
+
+            \begin{figure}[ht!]
+                \centering
+                \begin{subfigure}{\linewidth}
                     \centering
-                    \begin{subfigure}{\linewidth}
-                        \centering
-                        \includegraphics[width=3.5in]{Figures/ofdm_four_targets.png}
-                        \caption{OFDM sensing: Severe range and velocity ambiguity in a four-target scenario.}
-                        \label{fig:ofdm_multi}
-                    \end{subfigure}
-                
-                    \vspace{0.15cm}
-                
-                    \begin{subfigure}{\linewidth}
-                        \centering
-                        \includegraphics[width=3.5in]{Figures/ocdm_pilot_based_sensing_four_targets.jpg}
-                        \caption{OCDM pilot-based sensing: Improved Doppler robustness but limited by range ambiguity.}
-                        \label{fig:ocdm_multi}
-                    \end{subfigure}
-                
-                    \vspace{0.15cm}
-                
-                    \begin{subfigure}{\linewidth}
-                        \centering
-                        \includegraphics[width=3.5in]{Figures/fmcw_three_target.jpg}
-                        \caption{Proposed OCDM-FMCW sensing: Unambiguous and precise estimation in a three-target scenario.}
-                        \label{fig:ocdm_fmcw_sensing}
-                    \end{subfigure}
-                
-                    \caption{Range-Doppler-angle estimation performance comparison for different waveform strategies.}
-                    \label{fig:multi_waveform_sensing}
-                \end{figure}
+                    \includegraphics[width=2.5in, height=1.5in]{Figures/range_rmse.pdf}
+                    \caption{Range RMSE comparison: OCDM-FMCW versus OFDM.}
+                    \label{fig:range_rmse}
+                \end{subfigure}
+            
+                \begin{subfigure}{\linewidth}
+                    \centering
+                    \includegraphics[width=2.5in, height=1.5in]{Figures/velocity_rmse.pdf}
+                    \caption{Velocity RMSE comparison: OCDM-FMCW versus OFDM.}
+                    \label{fig:velocity_rmse}
+                \end{subfigure}
+            
+                \begin{subfigure}{\linewidth}
+                    \centering
+                    \includegraphics[width=2.5in, height=1.5in]{Figures/angle_rmse.pdf}
+                    \caption{Angle RMSE comparison: OCDM-FMCW versus OFDM.}
+                    \label{fig:angle_rmse}
+                \end{subfigure}
+            
+                \caption{RMSE comparison of range, velocity, and angle estimation for four targets with varying RCS. Solid lines: OCDM-FMCW; dashed lines: OFDM.}
+                \label{fig:multi_waveform_sensing}
+            \end{figure}    
         
             \subsubsection{Ambiguity Function Analysis}
                 The failure of OFDM in multi-target scenarios is fundamentally explained by its ambiguity function (AF), illustrated in Fig. \ref{fig:ofdm_ambiguity}. The OFDM AF shows significant sidelobes and periodic range-Doppler ambiguities. These high sidelobes create false peaks that mask weaker targets, making detection algorithms ineffective for simultaneous multi-target extraction.
