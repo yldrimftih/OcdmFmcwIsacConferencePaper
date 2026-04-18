@@ -89,6 +89,9 @@
 
     \section{Proposed OCDM-FMCW Waveform Design}
         In this study, a monostatic ISAC configuration in an urban environment is considered. As illustrated in Fig. \ref{fig:urban_scenario}, a base station (BS) serves a dual functional purpose: it communicates with a user equipment (UE) via multicarrier waveforms, while simultaneously senses the environment through echoes reflectedfrom unmanned aerial vehicles (UAVs). 
+
+        To address this dynamic urban environment, we propose a hybrid OCDM-FMCW waveform. OCDM provides chirp-based Doppler resilience, ensuring reliable high-mobility communications where standard OFDM fails. To overcome the severe range ambiguities inherent to pure multicarrier sensing, we integrate an FMCW component, whose continuous linear chirp guarantees unambiguous, high-resolution multi-target detection.
+
         \begin{figure}[t!]
             \centering
             \includegraphics[width=3.4in]{Figures/proposed-scenario.pdf}
@@ -99,12 +102,18 @@
         \begin{figure*}[t!]
             \centering
             \includegraphics[width=1\linewidth, height=0.11\textheight]{Figures/transceiver.pdf}
-            \caption{OCDM-FMCW transceiver architecture with superposition of communication and FMCW signals.}
+            \caption{OCDM-FMCW transceiver architecture with superposition of communication and FMCW signals. $t$, $r$, $s$, $\hat{H}$, and $\hat{t}$ represent transmitted, received, estimated channel frequency response, and the recovered transmitted signals, respectively.}
             \label{fig:transmitter}
         \end{figure*}  
  
+        \subsection{Frame Structure Design}
+            We propose a flexible time division multiplexing frame to prevent mutual interference between sensing and communication. Let $\mathbf{t}_{FMCW}$ and $\mathbf{t}_{Payload}$ denote the FMCW pilot and OCDM data sequences, respectively. To effectively prevent inter-symbol interference (ISI) between these disparate waveform blocks, each sequence is appended with an independent cyclic prefix (CP) acting as a crucial guard interval. The signal combiner sequentially concatenates these CP-appended blocks with a Zadoff-Chu (ZC) synchronization preamble $\mathbf{z}$ to form the transmitted frame $\mathbf{s}$:
+            \begin{equation}
+                \mathbf{s} = [\mathbf{z}^T, \mathbf{t}_{FMCW}^T, \mathbf{t}_{Payload}^T]^T
+            \end{equation}
+
         \subsection{Orthogonal Chirp Division Multiplexing}
-            Unlike OFDM, OCDM employs orthogonal chirp basis functions \cite{ocdm_reference_paper}. An $N \times 1$ data symbol vector $\mathbf{X}$ is transformed into an OCDM signal vector $\mathbf{x}$ via the inverse discrete Fresnel transform (IDFnT). For computational efficiency, the IDFnT is decomposed into an inverse fast Fourier transform (IFFT) flanked by quadratic phase rotations, formulated as:
+            OCDM employs orthogonal chirp basis functions \cite{ocdm_reference_paper}. An $N \times 1$ data symbol vector $\mathbf{X}$ is transformed into an OCDM signal vector $\mathbf{x}$ via the inverse discrete Fresnel transform (IDFnT). For computational efficiency, the IDFnT is decomposed into an inverse fast Fourier transform (IFFT) flanked by quadratic phase rotations, formulated as:
             \begin{equation}
                 \mathbf{x} = \boldsymbol{\Theta}_1^H \mathbf{F}_N^{-1} \boldsymbol{\Theta}_2^H \mathbf{X}
             \end{equation}
@@ -126,7 +135,7 @@
                 \end{cases}
                 \label{eq:phase_sequences2}
             \end{equation}
-            where $k$ and $n$ denote the discrete subchirp and time indices ($k, n \in \{0, 1, \dots, N-1\}$). Unlike OFDM's Fourier-based orthogonality, OCDM's Fresnel transform orthogonality remains robust under Doppler shifts, making it highly suitable for high-mobility scenarios.
+            where $k$ and $n$ denote the discrete subchirp and time indices ($k, n \in \{0, 1, \dots, N-1\}$).
 
         \subsection{FMCW Generation within OCDM Framework}
             The FMCW radar signal is natively generated within the OCDM framework using the IDFnT, mapping a single Fresnel-domain impulse to a continuous time-domain linear chirp. Let $N_F$ be the FMCW sequence length in samples. We define a sparse Fresnel-domain pilot vector $P[k]$, which is zero everywhere except at a designated radar index $k_r$:
@@ -146,22 +155,14 @@
             \end{equation}
             This formulation demonstrates that activating a single index $k_r$ naturally yields a pure, unmodulated orthogonal chirp. This sequence forms the core radar transmission vector $\mathbf{t}_{FMCW}$, enabling unified sensing and communication via shared hardware.
 
-        \subsection{Frame Structure Design}
-            We propose a flexible time division multiplexing frame to prevent mutual interference between sensing and communication.
-
-            Let $\mathbf{t}_{FMCW}$ and $\mathbf{t}_{Payload}$ denote the FMCW pilot and OCDM data sequences, respectively. To effectively prevent inter-symbol interference (ISI) between these disparate waveform blocks, each sequence is appended with an independent cyclic prefix (CP) acting as a crucial guard interval. The signal combiner sequentially concatenates these CP-appended blocks with a Zadoff-Chu (ZC) synchronization preamble $\mathbf{z}$ to form the transmitted frame $\mathbf{s}$:
-            \begin{equation}
-                \mathbf{s} = [\mathbf{z}^T, \mathbf{t}_{FMCW}^T, \mathbf{t}_{Payload}^T]^T
-            \end{equation}
-
         \subsection{Transmitter and Receiver Architecture}
             The transceiver architecture is illustrated in Fig. \ref{fig:transmitter}. After multipath channel transmission, the receiver synchronizes the composite received signal $\mathbf{r}$ via the ZC preamble. The signal separator then isolates the received vectors $\mathbf{r}_{\text{FMCW}}$ and $\mathbf{r}_{\text{Payload}}$. Assuming CP lengths exceed the maximum channel delay spread, linear convolution becomes circular ($\circledast$), yielding the ISI-free payload:
             \begin{equation}
                 \mathbf{r}_{\text{Payload}} = \mathbf{t}_{\text{Payload}} \circledast \mathbf{h} + \mathbf{w}
             \end{equation}
-            where $\mathbf{h}$ is the channel impulse response (CIR) vector and $\mathbf{w}$ is the additive white Gaussian noise vector.
+            where $\mathbf{h}$ is the channel impulse response (CIR) vector and $\mathbf{w}$ is the additive white Gaussian noise (AWGN) vector with elements following $w \sim \mathcal{N}\left(0, \frac{N_0}{2}\right)$, where $N_0$ denotes the noise power spectral density.
 
-            To decode data, the channel response extracted from $\mathbf{r}_{\text{FMCW}}$ is dimensionally adapted via DFT-based smoothing. Let $\hat{\mathbf{H}}$ denote the resulting smoothed frequency response perfectly aligned with the communication grid. The receiver then applies frequency-domain minimum mean square error (MMSE) equalization. Following the receiver processing chain, the equalized sequence $\hat{\mathbf{t}}_{\text{Payload}}$ is obtained directly after the FFT and MMSE blocks by:
+            To decode data, the channel response extracted from $\mathbf{r}_{\text{FMCW}}$ is dimensionally adapted via DFT-based smoothing. Let $\hat{\mathbf{H}}$ denote the recovered smoothed frequency response perfectly aligned with the communication grid. The receiver then applies minimum mean square error (MMSE) equalization. Following the receiver processing chain, the equalized sequence $\hat{\mathbf{t}}_{\text{Payload}}$ is obtained directly after the FFT and MMSE blocks by:
             \begin{equation}
                 \hat{\mathbf{t}}_{\text{Payload}} = \mathbf{W}_{\text{MMSE}} \mathbf{F}_N \mathbf{r}_{\text{Payload}}
             \end{equation}
@@ -172,7 +173,7 @@
             \begin{equation}
                 \hat{\mathbf{X}} = \mathbf{F}_N^{-1} \mathbf{\Theta}_2 \mathbf{F}_N \mathbf{\Theta}_1 \hat{\mathbf{t}}_{\text{Payload}}
             \end{equation}
-            where $\mathbf{\Theta}_1$ and $\mathbf{\Theta}_2$ are $N \times N$ diagonal matrices containing the discrete quadratic phase sequences as defined in \eqref{eq:phase_sequences1} and \eqref{eq:phase_sequences2} respectively, and $\mathbf{F}_N^{-1}$ is the $N \times N$ IFFT matrix. Finally, $\hat{\mathbf{X}}$ undergoes parallel-to-serial (P/S) conversion and QAM demapping to reconstruct the transmitted bit stream.
+            where $\mathbf{\Theta}_1$ and $\mathbf{\Theta}_2$ are $N \times N$ diagonal matrices containing the discrete quadratic phase sequences as defined in \eqref{eq:phase_sequences1} and \eqref{eq:phase_sequences2} respectively, and $\mathbf{F}_N^{-1}$ is the $N \times N$ IFFT matrix. Finally, $\hat{\mathbf{X}}$ undergoes parallel-to-serial (P/S) conversion and QAM demapping to reconstruct the bit stream.
 
         \subsection{Radar Sensing}
             Aggregating the pilot-divided echoes across multiple frames and antennas yields the multidimensional channel tensor $\hat{\mathbf{H}} \in \mathbb{C}^{N \times N_f \times N_a}$, where $N$, $N_f$, and $N_a$ denote the number of subcarriers, frames, and antennas, respectively. The 3D radar power cube, denoted as $\mathcal{P} \in \mathbb{C}^{N \times N_f \times N_a}$, is theoretically formulated via cascaded transformations:
@@ -312,21 +313,21 @@
                 \centering
                 \begin{subfigure}{\linewidth}
                     \centering
-                    \includegraphics[width=2.5in, height=1.5in]{Figures/range_rmse.pdf}
+                    \includegraphics[width=2.5in]{Figures/range_rmse.pdf}
                     \caption{Range RMSE comparison: OCDM-FMCW versus OFDM.}
                     \label{fig:range_rmse}
                 \end{subfigure}
             
                 \begin{subfigure}{\linewidth}
                     \centering
-                    \includegraphics[width=2.5in, height=1.5in]{Figures/velocity_rmse.pdf}
+                    \includegraphics[width=2.5in]{Figures/velocity_rmse.pdf}
                     \caption{Velocity RMSE comparison: OCDM-FMCW versus OFDM.}
                     \label{fig:velocity_rmse}
                 \end{subfigure}
             
                 \begin{subfigure}{\linewidth}
                     \centering
-                    \includegraphics[width=2.5in, height=1.5in]{Figures/angle_rmse.pdf}
+                    \includegraphics[width=2.5in]{Figures/angle_rmse.pdf}
                     \caption{Angle RMSE comparison: OCDM-FMCW versus OFDM.}
                     \label{fig:angle_rmse}
                 \end{subfigure}
