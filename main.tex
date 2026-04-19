@@ -97,8 +97,9 @@
             \includegraphics[width=3.4in]{Figures/proposed-scenario.pdf}
             \caption{Monostatic ISAC configuration in urban environment.}
             \label{fig:urban_scenario}
+            \vspace{-0.4cm}
         \end{figure}
-
+        
         \begin{figure*}[t!]
             \centering
             \includegraphics[width=1\linewidth, height=0.11\textheight]{Figures/transceiver.pdf}
@@ -185,13 +186,13 @@
     \section{Channel Model}
         To evaluate the performance of the proposed waveform, we consider three distinct channel scenarios to isolate specific impairments: (A) a time-invariant multipath channel, (B) a static multipath channel with radar target echoes, and (C) a time-varying multipath channel with mobility-induced Doppler shifts.
 
-        \subsection{Scenario 1: Static Frequency-Selective Channel}
-            This scenario considers a time-invariant frequency-selective Rayleigh fading channel with no radar echoes. The $n$-th element of the received signal vector $\mathbf{r}$ is mathematically expressed as:
-            \begin{equation}
-                r[n] = \sum_{\ell=0}^{L-1} \sqrt{p_\ell} h_\ell s[n-d_\ell] + w[n]
-                \label{eq:scenario1}
-            \end{equation}
-            where $s[n]$ and $w[n] \sim \mathcal{CN}(0, \sigma_w^2)$ are the $n$-th elements of the transmitted vector $\mathbf{s}$ and the AWGN vector $\mathbf{w}$, respectively. The parameter $\text{L}$ is the total number of multipath taps. Each $\ell$-th tap is characterized by its normalized power $p_\ell$, Rayleigh fading gain $h_\ell \sim \mathcal{CN}(0, 1)$, and sample delay $d_\ell$.
+        % \subsection{Scenario 1: Static Frequency-Selective Channel}
+            % This scenario considers a time-invariant frequency-selective Rayleigh fading channel with no radar echoes. The $n$-th element of the received signal vector $\mathbf{r}$ is mathematically expressed as:
+            % \begin{equation}
+                % r[n] = \sum_{\ell=0}^{L-1} \sqrt{p_\ell} h_\ell s[n-d_\ell] + w[n]
+                % \label{eq:scenario1}
+            % \end{equation}
+            % where $s[n]$ and $w[n] \sim \mathcal{CN}(0, \sigma_w^2)$ are the $n$-th elements of the transmitted vector $\mathbf{s}$ and the AWGN vector $\mathbf{w}$, respectively. The parameter $\text{L}$ is the total number of multipath taps. Each $\ell$-th tap is characterized by its normalized power $p_\ell$, Rayleigh fading gain $h_\ell \sim \mathcal{CN}(0, 1)$, and sample delay $d_\ell$.
 
         \subsection{Scenario 2: Echo Interference Analysis}
             In this scenario, a sensing echo is introduced into the time-invariant multipath channel defined in Scenario 1. The echo is modeled as a delayed and attenuated reflection from targets \cite{beyond_6g}, yielding the $n$-th received sample:
@@ -246,14 +247,15 @@
             }
             \caption{Simulation Parameters}
             \label{tab:sim_params}
+            \vspace{-0.4cm}
         \end{table}
 
         \subsection{Communication Performance}
             
-            \subsubsection{Scenario 1: Static Frequency-Selective Channel}
-                Fig. \ref{fig:static_ber} compares the BER performance of the proposed OCDM and the baseline OFDM waveforms in a time-invariant frequency-selective Rayleigh fading channel. 
-
-                Simulation results demonstrate that the proposed waveform provides communication performance equivalent to the OFDM baseline in static environments. Specifically, both waveforms achieve a BER of $10^{-4}$ at an SNR of approximately 17 dB for QPSK, and a BER of $10^{-3}$ at 22 dB for 16-QAM. These findings confirm that OCDM sustains fundamental communication reliability without any performance degradation in the absence of mobility and sensing interference.
+            % \subsubsection{Scenario 1: Static Frequency-Selective Channel}
+                % Fig. \ref{fig:static_ber} compares the BER performance of the proposed OCDM and the baseline OFDM waveforms in a time-invariant frequency-selective Rayleigh fading channel. 
+% 
+                % Simulation results demonstrate that the proposed waveform provides communication performance equivalent to the OFDM baseline in static environments. Specifically, both waveforms achieve a BER of $10^{-4}$ at an SNR of approximately 17 dB for QPSK, and a BER of $10^{-3}$ at 22 dB for 16-QAM. These findings confirm that OCDM sustains fundamental communication reliability without any performance degradation in the absence of mobility and sensing interference.
             
             \subsubsection{Scenario 2: Echo Interference Impact}
                 Fig. \ref{fig:echo_diversity} illustrates the BER performance under radar echo interference. The results show a clear transition from a noise-limited regime (0–15 dB) to an interference-limited regime ($>20$ dB), where the radar echo dominates thermal noise.
@@ -268,14 +270,14 @@
             \begin{figure}[t!]
                 \centering
 
-                \begin{subfigure}{\linewidth}
-                    \centering
-                    \includegraphics[width=2.7in]{Figures/scenario1.pdf}
-                    \caption{BER performance of OFDM and the proposed OCDM-FMCW in a static frequency-selective Rayleigh fading channel.}
-                    \label{fig:static_ber}
-                \end{subfigure}
+                % \begin{subfigure}{\linewidth}
+                    % \centering
+                    % \includegraphics[width=3in]{Figures/scenario1.pdf}
+                    % \caption{BER performance of OFDM and the proposed OCDM-FMCW in a static frequency-selective Rayleigh fading channel.}
+                    % \label{fig:static_ber}
+                % \end{subfigure}
 
-                \vspace{0.25cm}
+                % \vspace{0.25cm}
 
                 \begin{subfigure}{\linewidth}
                     \centering
@@ -295,6 +297,7 @@
 
                 \caption{BER performance comparisons of the waveforms under various channel conditions and mobility scenarios.}
                 \label{fig:combined_ber_scenarios}
+                \vspace{-0.55cm}
             \end{figure}
         
         \subsection{Sensing Performance}
@@ -309,7 +312,7 @@
             \subsubsection{Angle Estimation}
                 The angle RMSE comparison in Fig. \ref{fig:angle_rmse} demonstrates the most pronounced performance gap. OFDM angle estimates saturate at 10--40° due to the corrupted spatial covariance matrix caused by range-Doppler ambiguities propagating into the spatial FFT. OCDM-FMCW achieves angle accuracy below 0.02° at high SNR, approaching the theoretical resolution of the 8-element ULA. The monotonic RMSE decrease with increasing SNR confirms that accurate range-Doppler isolation in the preceding processing stages is essential for reliable angle-of-arrival extraction.
 
-            \begin{figure}[ht!]
+            \begin{figure}[t!]
                 \centering
                 \begin{subfigure}{\linewidth}
                     \centering
@@ -317,6 +320,8 @@
                     \caption{Range RMSE comparison: OCDM-FMCW versus OFDM.}
                     \label{fig:range_rmse}
                 \end{subfigure}
+
+                \vspace{0.25cm}
             
                 \begin{subfigure}{\linewidth}
                     \centering
@@ -324,18 +329,20 @@
                     \caption{Velocity RMSE comparison: OCDM-FMCW versus OFDM.}
                     \label{fig:velocity_rmse}
                 \end{subfigure}
-            
+                
+                \vspace{0.25cm}
+
                 \begin{subfigure}{\linewidth}
                     \centering
                     \includegraphics[width=2.5in]{Figures/angle_rmse.pdf}
                     \caption{Angle RMSE comparison: OCDM-FMCW versus OFDM.}
                     \label{fig:angle_rmse}
                 \end{subfigure}
-            
                 \caption{RMSE comparison of range, velocity, and angle estimation for four targets with varying RCS. Solid lines: OCDM-FMCW; dashed lines: OFDM.}
                 \label{fig:multi_waveform_sensing}
+                \vspace{-0.55cm}
             \end{figure}    
-        
+            %
             \subsubsection{Ambiguity Function Analysis}
                 The failure of OFDM in multi-target scenarios is fundamentally explained by its ambiguity function (AF), illustrated in Fig. \ref{fig:ofdm_ambiguity}. The OFDM AF shows significant sidelobes and periodic range-Doppler ambiguities. These high sidelobes create false peaks that mask weaker targets, making detection algorithms ineffective for simultaneous multi-target extraction.
                 
@@ -343,9 +350,8 @@
                 
                 The proposed waveform solves these issues, as shown in Fig. \ref{fig:ocdm_fmcw_ambiguity}. While it maintains a Doppler profile similar to the baseline methods, its critical advantage lies in the range dimension. By processing the continuous FMCW signal through the IDFnT operation, the proposed waveform achieves a near-ideal, thumbtack-shaped AF. This structure significantly suppresses range sidelobes and eliminates the grating lobes inherent to pilot-based approaches. These improvements in the range domain clearly explain the accurate multi-target detection results presented in the previous section.
 
-                \begin{figure}[ht!]
+                \begin{figure}[t!]
                     \centering
-                    
                     \begin{subfigure}{\linewidth}
                         \centering
                         \includegraphics[width=3.5in]{Figures/ofdm_af.pdf}
@@ -353,7 +359,7 @@
                         \label{fig:ofdm_ambiguity}
                     \end{subfigure}
                 
-                    \vspace{0.15cm}
+                    \vspace{0.25cm}
                 
                     \begin{subfigure}{\linewidth}
                         \centering
@@ -362,7 +368,7 @@
                         \label{fig:ocdm_block_and_comb_ambiguity}
                     \end{subfigure}
                 
-                    \vspace{0.15cm}
+                    \vspace{0.25cm}
                 
                     \begin{subfigure}{\linewidth}
                         \centering
@@ -373,10 +379,12 @@
                 
                     \caption{Ambiguity function comparison across different waveforms and pilot allocation strategies.}
                     \label{fig:ambiguity_comparison}
+                    \vspace{-0.55cm}
                 \end{figure}
-
+                
     \section{Conclusion}
-        In this study, a novel hybrid OCDM-FMCW waveform was proposed and evaluated for a monostatic ISAC setup to detect UAVs in high-mobility and radar-echo interference scenarios. Superior Doppler resilience was demonstrated by the OCDM component, preventing the severe communication link failures experienced by OFDM at high velocities. Under radar echo interference, a significantly lower BER floor was achieved by OCDM through the utilization of multipath diversity. Furthermore, the severe range ambiguities inherent to pure pilot-based sensing were effectively resolved by the hybrid design. It was also established that a block-type frame structure is essential to minimize ISI and prevent the grating lobes associated with comb-type allocations. Consequently, the proposed waveform is established as a robust candidate for demanding ISAC applications. Detailed PAPR analysis and corresponding mitigation strategies are deferred to future work.
+         In this study, a novel hybrid OCDM-FMCW waveform was proposed and evaluated for a monostatic ISAC setup to detect UAVs in high-mobility and radar-echo interference scenarios. Superior Doppler resilience was demonstrated by the OCDM component, preventing the severe communication link failures experienced by OFDM at high velocities. Under radar echo interference, a significantly lower BER floor was achieved by OCDM through the utilization of multipath diversity. Furthermore, the severe range ambiguities inherent to pure pilot-based sensing were effectively resolved by the hybrid design. It was also established that a block-type frame structure is essential to minimize ISI and prevent the grating lobes associated with comb-type allocations. Consequently, the proposed waveform is established as a robust candidate for demanding ISAC applications. Detailed PAPR analysis and corresponding mitigation strategies are deferred to future work.
+        % In this study, a hybrid OCDM-FMCW waveform was proposed for monostatic ISAC UAV detection under high-mobility and radar-echo interference. Superior Doppler resilience was demonstrated by the OCDM component, preventing the severe high-velocity link failures typical of OFDM. Under radar interference, a significantly lower BER floor was achieved through multipath diversity. Furthermore, the hybrid design effectively resolved the severe range ambiguities of pure pilot-based sensing. A block-type frame structure also proved essential to minimize ISI and prevent comb-induced grating lobes. Consequently, the proposed waveform serves as a robust candidate for demanding ISAC applications, with PAPR mitigation deferred to future work.
         % This study has investigated the application of Orthogonal Chirp Division Multiplexing (OCDM) combined with Frequency-Modulated Continuous Wave (FMCW) radar signals for Integrated Sensing and Communication (ISAC) systems in high-mobility defence applications. Through comprehensive analysis and simulation across three distinct scenarios, we have demonstrated both the limitations of conventional OFDM-based ISAC systems and the potential advantages of the proposed OCDM-FMCW alternative.
 % 
         % Our key findings can be summarized as follows:
