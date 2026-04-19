@@ -17,6 +17,7 @@
 \usepackage{booktabs}
 \usepackage{cite}
 \usepackage{amsmath,epstopdf}
+% \raggedbottom
 
 \begin{document}
 
@@ -47,14 +48,14 @@
         ISAC, OCDM, FMCW, OFDM, Doppler Spread, High-Mobility, Waveform Design, Sensing, Communication
     \end{IEEEkeywords}
 
-\section{Introduction}
+    \section{Introduction}
         The convergence of radar sensing and wireless communication functionalities into unified systems has gained significant momentum, driven by spectrum scarcity and the need for cost-effective solutions for next generation wireless networks. 
         Integrated sensing and communication (ISAC) systems enable simultaneous information transmission and environmental sensing using shared hardware resources, offering compelling advantages for autonomous vehicles, smart cities, and defense operations \cite{use_cases, beyond_6g, isac_military_purpose}. 
         These applications demand robust waveform designs capable of operating in challenging environments characterized by high mobility and strong clutter.
 
-        Moreover, current 3GPP discussions indicate that orthogonal frequency division multiplexing (OFDM)-based waveforms are expected to remain the baseline for sixth generation (6G) systems, which have attracted growing research interest for ISAC applications \cite{beyond_6g, interference}. However, deploying OFDM in ISAC applications reveals fundamental limitations for the ISAC applications. %TODO: give cite here 
+        Moreover, current 3GPP discussions indicate that orthogonal frequency division multiplexing (OFDM)-based waveforms are expected to remain the baseline for sixth generation (6G) systems, which have attracted growing research interest for ISAC applications \cite{beyond_6g, interference}. However, deploying OFDM in ISAC applications reveals fundamental limitations for the ISAC applications \cite{zhang2021enablingjointcommunicationradar}. 
         
-        First, major limitation is the inherent vulnerability of OFDM to Doppler shifts $\mathbf{GIVE CITE HERE}$. Frequency offsets, induced by Doppler shifts in high mobility environments, destroy OFDM's subcarrier orthogonality, leading to severe inter-carrier interference (ICI) \cite{ofdm_drawbacks}. For instance, at a carrier frequency of 3.5 GHz and velocity of 500 km/h, the Doppler shift reaches approximately 1.6 kHz, which corresponds a significant fraction of typical subcarrier spacings \cite{3GPP_TS_38_201}. 
+        First, major limitation is the inherent vulnerability of OFDM to Doppler shifts \cite{Doppler_Weakness_OFDM}. Frequency offsets, induced by Doppler shifts in high mobility environments, destroy OFDM's subcarrier orthogonality, leading to severe inter-carrier interference (ICI) \cite{ofdm_drawbacks}. For instance, at a carrier frequency of 3.5 GHz and velocity of 500 km/h, the Doppler shift reaches approximately 1.6 kHz, which corresponds a significant fraction of typical subcarrier spacings \cite{3GPP_TS_38_201}. 
         
         Second, in OFDM-based ISAC systems, OFDM suffers from significant self interference when sensing echoes contaminate with the communication signal. The superposition of these signals creates frequency-selective interference patterns. Under OFDM's symbol per subcarrier mapping, subcarriers experience deep fades due to destructive interference between the communication signal and sensing echo, which leads to irreducible error floors as conventional equalization techniques are insufficient to recover the severely corrupted these affected symbols \cite{ofdm_echo_weakness_book}, \cite{ofdm_echo_weakness_paper}.
         
@@ -105,6 +106,7 @@
             \includegraphics[width=1\linewidth, height=0.11\textheight]{Figures/transceiver.pdf}
             \caption{OCDM-FMCW transceiver architecture with superposition of communication and FMCW signals. $t$, $r$, $s$, $\hat{H}$, and $\hat{t}$ represent transmitted, received, estimated channel frequency response, and the recovered transmitted signals, respectively.}
             \label{fig:transmitter}
+            \vspace{-0.4cm}
         \end{figure*}  
  
         \subsection{Frame Structure Design}
@@ -161,7 +163,7 @@
             \begin{equation}
                 \mathbf{r}_{\text{Payload}} = \mathbf{t}_{\text{Payload}} \circledast \mathbf{h} + \mathbf{w}
             \end{equation}
-            where $\mathbf{h}$ is the channel impulse response (CIR) vector and $\mathbf{w}$ is the additive white Gaussian noise (AWGN) vector with elements following $w \sim \mathcal{N}\left(0, \frac{N_0}{2}\right)$, where $N_0$ denotes the noise power spectral density.
+            where $\mathbf{h}$ is the channel impulse response (CIR) vector and $\mathbf{w}$ is the additive white Gaussian noise (AWGN) vector with elements following $\text{w[n]} \sim \mathcal{CN}(0, \sigma_\text{w}^2)$, where $\sigma_\text{w}^2$ denotes the noise variance.
 
             To decode data, the channel response extracted from $\mathbf{r}_{\text{FMCW}}$ is dimensionally adapted via DFT-based smoothing. Let $\hat{\mathbf{H}}$ denote the recovered smoothed frequency response perfectly aligned with the communication grid. The receiver then applies minimum mean square error (MMSE) equalization. Following the receiver processing chain, the equalized sequence $\hat{\mathbf{t}}_{\text{Payload}}$ is obtained directly after the FFT and MMSE blocks by:
             \begin{equation}
@@ -184,8 +186,9 @@
             where $\mathcal{F}_{\text{fast}}^{-1}$ applies an $N$-point IFFT along the fast-time (subcarrier) dimension, while $\mathcal{F}_{\text{slow}}$ and $\mathcal{F}_{\text{spatial}}$ apply $N_f$-point and $N_a$-point FFTs along the slow-time (frame) and spatial (antenna) dimensions, respectively. For optimal computational efficiency, instead of evaluating the full 3D tensor $\mathcal{P}$, a 2D range-Doppler map is initially generated via non-coherent spatial integration over the $N_a$ antennas. Following a peak detection algorithm with sequential masking to isolate discrete targets, $\mathcal{F}_{\text{spatial}}$ is applied exclusively at the identified range-Doppler bins. This efficient extraction yields the final estimated target parameter set $\mathcal{X}(r, v, \Theta)$, containing the discrete range ($r$), velocity ($v$), and angle of arrival ($\Theta$) for each detected target.
 
     \section{Channel Model}
-        To evaluate the performance of the proposed waveform, we consider three distinct channel scenarios to isolate specific impairments: (A) a time-invariant multipath channel, (B) a static multipath channel with radar target echoes, and (C) a time-varying multipath channel with mobility-induced Doppler shifts.
-
+        % To evaluate the performance of the proposed waveform, we consider two distinct channel scenarios to isolate specific impairments: (A) a time-invariant multipath channel, (B) a static multipath channel with radar target echoes, and (C) a time-varying multipath channel with mobility-induced Doppler shifts.
+        To evaluate the performance of the proposed waveform, we consider two distinct channel scenarios to isolate specific impairments: (A) a time-invariant multipath channel with radar target echoes, and (B) a time-varying multipath channel with mobility-induced Doppler shifts.
+            
         % \subsection{Scenario 1: Static Frequency-Selective Channel}
             % This scenario considers a time-invariant frequency-selective Rayleigh fading channel with no radar echoes. The $n$-th element of the received signal vector $\mathbf{r}$ is mathematically expressed as:
             % \begin{equation}
@@ -194,13 +197,14 @@
             % \end{equation}
             % where $s[n]$ and $w[n] \sim \mathcal{CN}(0, \sigma_w^2)$ are the $n$-th elements of the transmitted vector $\mathbf{s}$ and the AWGN vector $\mathbf{w}$, respectively. The parameter $\text{L}$ is the total number of multipath taps. Each $\ell$-th tap is characterized by its normalized power $p_\ell$, Rayleigh fading gain $h_\ell \sim \mathcal{CN}(0, 1)$, and sample delay $d_\ell$.
 
-        \subsection{Scenario 2: Echo Interference Analysis}
-            In this scenario, a sensing echo is introduced into the time-invariant multipath channel defined in Scenario 1. The echo is modeled as a delayed and attenuated reflection from targets \cite{beyond_6g}, yielding the $n$-th received sample:
+        \subsection{Scenario 1: Echo Interference Analysis}
+            % In this scenario, a sensing echo is introduced into the time-invariant multipath channel defined in Scenario 1. The echo is modeled as a delayed and attenuated reflection from targets \cite{beyond_6g}, yielding the $n$-th received sample:
+            In this scenario, a sensing echo is introduced into a time-invariant frequency-selective Rayleigh fading channel. The echo is modeled as a delayed and attenuated reflection from targets \cite{beyond_6g}, yielding the $n$-th received sample:
             \begin{equation}
-                r[n] = \sum_{\ell=0}^{L-1} \underbrace{\sqrt{p_\ell} h_\ell s[n-d_\ell]}_{\text{Comm.}} + \underbrace{\alpha e^{j\phi} s[n-D]}_{\text{Sensing Interf.}} + w[n]
+                r[n] = \sum_{\ell=0}^{L-1} \underbrace{\sqrt{p_\ell} h_\ell s[n-d_\ell]}_{\text{Comm.}} + \underbrace{\alpha e^{j\phi} s[n-D]}_{\text{Sensing Interference}} + w[n]
                 \label{eq:scenario2}
             \end{equation}
-            where $D = \frac{2RF_s}{c}$ is the round-trip delay in samples for target range $\text{$R$}$, $F_s$ is the sampling rate, and $c$ is the speed of light. $\alpha = 10^{A_{dB}/20}$ is the echo attenuation with $A_{dB}$ denoting the two-way radar path loss in decibels, encompassing both the round-trip propagation attenuation and the target's radar cross-section. $\phi \sim \mathcal{U}[0,2\pi)$ is uniformly distributed random phase introduced by the target reflection.
+            where $D = \frac{2RF_s}{c}$ is the round-trip delay in samples for target range $\text{$R$}$, $F_s$ is the sampling rate, and $c$ is the speed of light. $\alpha = 10^{A_{dB}/20}$ is the echo attenuation with $A_{dB}$ denoting the two-way radar path loss in decibels, encompassing both the round-trip propagation attenuation and the target's radar cross-section (RCS). $\phi \sim \mathcal{U}[0,2\pi)$ is uniformly distributed random phase introduced by the target reflection.
 
         \subsection{Scenario 3: High-Mobility Channel}
             This scenario models a doubly-selective Rayleigh fading channel without radar echoes. Due to mobility-induced Doppler spreads, the channel coefficients vary within each symbol duration. The $n$-th received sample is expressed as:
@@ -223,25 +227,25 @@
         \begin{table}[ht!]
             \centering
             \resizebox{\columnwidth}{!}{%
-            \begin{tabular}{@{}llcll@{}}
+            \begin{tabular}{@{}llclll@{}} % Sütun sayısı 6'ya çıkarıldı
                 \toprule
-                \multicolumn{5}{c}{\textbf{Transceiver System Parameters}} \\
-                \cmidrule{1-5}
-                \textbf{Parameter} & \textbf{Value} && \textbf{Parameter} & \textbf{Value} \\
-                \cmidrule{1-2} \cmidrule{4-5}
-                Carrier Frequency & 3.5 GHz && CP Factor & 1/4 \\
-                Bandwidth & 20 MHz && Sensing SNR & 20 dB \\
-                Subcarriers/Chirps & 512 && Sensing Array & ULA (8 elements) \\
-                Pilot Ratio (OFDM) & 12.5\% && & \\
+                \multicolumn{6}{c}{\textbf{Transceiver System Parameters}} \\
+                \cmidrule{1-6}
+                \textbf{Parameter} & \textbf{Value} && \multicolumn{2}{l}{\textbf{Parameter}} & \textbf{Value} \\
+                \cmidrule{1-2} \cmidrule{4-6}
+                Carrier Frequency & 3.5 GHz && \multicolumn{2}{l}{CP Factor} & 1/4 \\
+                Bandwidth & 20 MHz && \multicolumn{2}{l}{Sensing SNR} & 20 dB \\
+                Subcarriers/Chirps & 512 && \multicolumn{2}{l}{Sensing Array} & ULA (8 elements) \\
+                Pilot Ratio (OFDM) & 12.5\% && \multicolumn{2}{l}{} & \\
                 \midrule
-                \multicolumn{2}{c}{\textbf{Channel Path Profile}} && \multicolumn{2}{c}{\textbf{Radar Target Parameters}} \\
-                \cmidrule{1-2} \cmidrule{4-5}
-                \textbf{Path Delay} & \textbf{Power} && \textbf{Target Index (Range)} & \textbf{RCS} \\
-                \cmidrule{1-2} \cmidrule{4-5}
-                0 ns & 0 dB && Target 1 (30 m) & -10 dBsm \\
-                200 ns & -4 dB && Target 2 (80 m) & -5 dBsm \\
-                500 ns & -8 dB && Target 3 (150 m) & -20 dBsm \\
-                1200 ns & -12 dB && Target 4 (300 m) & -15 dBsm \\
+                \multicolumn{2}{c}{\textbf{Channel Path Profile}} && \multicolumn{3}{c}{\textbf{Radar Target Parameters}} \\
+                \cmidrule{1-2} \cmidrule{4-6}
+                \textbf{Path Delay} & \textbf{Power} && \textbf{Target Index} & \textbf{Range} & \textbf{RCS} \\
+                \cmidrule{1-2} \cmidrule{4-6}
+                0 ns & 0 dB && Target 1 & 30 m & -10 dBsm \\
+                200 ns & -4 dB && Target 2 & 80 m & -5 dBsm \\
+                500 ns & -8 dB && Target 3 & 150 m & -20 dBsm \\
+                1200 ns & -12 dB && Target 4 & 300 m & -15 dBsm \\
                 \bottomrule
             \end{tabular}
             }
@@ -303,14 +307,17 @@
         \subsection{Sensing Performance}
             Fig. \ref{fig:multi_waveform_sensing} compares the root mean square error (RMSE) of range, velocity, and angle estimates for OCDM-FMCW and OFDM across four targets at varying SNR levels. All targets share identical velocities and angles of arrival, differing only in range and radar cross-section as specified in Table \ref{tab:sim_params}.
 
+            \vspace{0.15cm} 
             \subsubsection{Range Estimation}
-                As shown in Fig. \ref{fig:range_rmse}, OFDM exhibits high range RMSE floors between 50--100 m regardless of SNR, confirming the severe range ambiguities predicted by its ambiguity function analysis. In contrast, OCDM-FMCW achieves sub-meter accuracy for all targets at SNR $> 0$ dB, with floors ranging from 0.2 m (Target 1) to 0.5 m (Target 4). The variation across targets reflects the range-dependent SNR degradation from radar path loss, yet even the weakest target (Target 3, $-20$ dBsm) achieves approximately 0.3 m accuracy.
-
+                As shown in Fig. \ref{fig:range_rmse}, OFDM exhibits high range RMSE floors between 50 m -- 100 m regardless of SNR, confirming the severe range ambiguities predicted by its ambiguity function analysis. In contrast, OCDM-FMCW achieves sub-meter accuracy for all targets at SNR $> 0$ dB, with floors ranging from 0.2 m (Target 1) to 0.5 m (Target 4). The variation across targets reflects the range-dependent SNR degradation from radar path loss, yet even the weakest target (Target 3, $-20$ dBsm) achieves approximately 0.3 m accuracy.
+            
+            \vspace{0.15cm} 
             \subsubsection{Velocity Estimation}
-                Fig. \ref{fig:velocity_rmse} reveals that OFDM velocity estimates remain fundamentally ambiguous, with RMSE values between 20--60 m/s across all SNR levels. This behavior stems from the ICI that corrupts Doppler processing in the slow-time dimension. OCDM-FMCW, leveraging its Doppler-resilient chirp structure, converges to floors of approximately 3--4 m/s for all targets. The consistent floor across targets with different RCS values indicates that velocity estimation accuracy is primarily limited by the number of coherent frames $N_f$ rather than target strength.
-
+                Fig. \ref{fig:velocity_rmse} reveals that OFDM velocity estimates remain fundamentally ambiguous, with RMSE values between 20 m/s -- 60 m/s across all SNR levels. This behavior stems from the ICI that corrupts Doppler processing in the slow-time dimension. OCDM-FMCW, leveraging its Doppler-resilient chirp structure, converges to floors of approximately 3 m/s -- 4 m/s for all targets. The consistent floor across targets with different RCS values indicates that velocity estimation accuracy is primarily limited by the number of coherent frames $N_f$ rather than target strength.
+            
+            \vspace{0.15cm} 
             \subsubsection{Angle Estimation}
-                The angle RMSE comparison in Fig. \ref{fig:angle_rmse} demonstrates the most pronounced performance gap. OFDM angle estimates saturate at 10--40° due to the corrupted spatial covariance matrix caused by range-Doppler ambiguities propagating into the spatial FFT. OCDM-FMCW achieves angle accuracy below 0.02° at high SNR, approaching the theoretical resolution of the 8-element ULA. The monotonic RMSE decrease with increasing SNR confirms that accurate range-Doppler isolation in the preceding processing stages is essential for reliable angle-of-arrival extraction.
+                The angle RMSE comparison in Fig. \ref{fig:angle_rmse} demonstrates the most pronounced performance gap. OFDM angle estimates saturate at 10° -- 40° due to the corrupted spatial covariance matrix caused by range-Doppler ambiguities propagating into the spatial FFT. OCDM-FMCW achieves angle accuracy below 0.02° at high SNR, approaching the theoretical resolution of the 8-element ULA. The monotonic RMSE decrease with increasing SNR confirms that accurate range-Doppler isolation in the preceding processing stages is essential for reliable angle-of-arrival extraction.
 
             \begin{figure}[t!]
                 \centering
@@ -338,11 +345,11 @@
                     \caption{Angle RMSE comparison: OCDM-FMCW versus OFDM.}
                     \label{fig:angle_rmse}
                 \end{subfigure}
-                \caption{RMSE comparison of range, velocity, and angle estimation for four targets with varying RCS. Solid lines: OCDM-FMCW; dashed lines: OFDM.}
+                \caption{RMSE comparison of range, velocity, and angle estimation for four targets with varying RCS.}
                 \label{fig:multi_waveform_sensing}
-                \vspace{-0.55cm}
             \end{figure}    
-            %
+            
+            % \vspace{0.15cm} % Başlık öncesi boşluk eklendi
             \subsubsection{Ambiguity Function Analysis}
                 The failure of OFDM in multi-target scenarios is fundamentally explained by its ambiguity function (AF), illustrated in Fig. \ref{fig:ofdm_ambiguity}. The OFDM AF shows significant sidelobes and periodic range-Doppler ambiguities. These high sidelobes create false peaks that mask weaker targets, making detection algorithms ineffective for simultaneous multi-target extraction.
                 
@@ -379,7 +386,7 @@
                 
                     \caption{Ambiguity function comparison across different waveforms and pilot allocation strategies.}
                     \label{fig:ambiguity_comparison}
-                    \vspace{-0.55cm}
+                    % \vspace{-0.55cm}
                 \end{figure}
                 
     \section{Conclusion}

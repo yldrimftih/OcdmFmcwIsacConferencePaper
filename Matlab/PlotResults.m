@@ -34,9 +34,8 @@ end
 
 xlabel('SNR (dB)', 'FontSize', 24); 
 ylabel('BER', 'FontSize', 24);
-
 legend('OCDM, QPSK', 'OCDM, 16-QAM', 'OFDM, QPSK', 'OFDM, 16-QAM', 'Location', 'best', 'FontSize', 24);
-
+yticks(10.^(-7:1));
 hold off;
 
 exportgraphics(f1, '../Figures/scenario1.pdf', 'ContentType', 'vector', 'BackgroundColor', 'none', 'Append', false);
@@ -72,9 +71,8 @@ end
 
 xlabel('SNR (dB)', 'FontSize', 24); 
 ylabel('BER', 'FontSize', 24);
-
 legend('OCDM QPSK', 'OCDM 16-QAM', 'OFDM QPSK', 'OFDM 16-QAM', 'Location', 'best', 'FontSize', 18);
-
+yticks(10.^(-7:1));
 hold off;
 
 exportgraphics(f2, '../Figures/scenario2.pdf', 'ContentType', 'vector', 'BackgroundColor', 'none', 'Append', false);
@@ -112,6 +110,7 @@ end
 xlabel('Velocity (km/h)', 'FontSize', 36); 
 ylabel('BER', 'FontSize', 36);
 legend('OCDM QPSK','OCDM 16-QAM', 'OFDM QPSK', 'OFDM 16-QAM', 'Location', 'best', 'FontSize', 18);
+yticks(10.^(-6:0));
 hold off;
 exportgraphics(f3, '../Figures/scenario3.pdf', 'ContentType', 'vector', 'BackgroundColor', 'none', 'Append', false);
 
