@@ -2,7 +2,7 @@
 \IEEEoverridecommandlockouts
 
 %--------------------- Version Information --------------------
-% Version: 1.5.0
+% Version: 1.6.0
 % Date: 2026-02-20
 %%-------------------------------------------------------------
 
@@ -40,7 +40,7 @@
     \begin{abstract}
         Integrated sensing and communication (ISAC) is envisioned as a key technology for next-generation wireless networks, particularly in defence applications requiring high-mobility support. 
         This study investigates the limitations of orthogonal frequency division multiplexing (OFDM) waveforms in ISAC scenarios and proposes a novel orthogonal chirp division multiplexing (OCDM) combined with frequency-modulated continuous wave (FMCW) waveform design as a robust alternative. 
-        The proposed waveform is evaluated across various ISAC scenarios, including static channels without echoes, echo interference within the cyclic prefix, and high-mobility channels with Doppler spread. An extensive analysis on the sensing performance of the proposed waveform design is conducted considering the ambiguity function and range-Doppler-angle estimation. 
+        The proposed waveform is evaluated under various ISAC scenarios, including target-reflected echo interference and high-mobility channels with Doppler spread. An extensive analysis on the sensing performance of the proposed waveform design is conducted considering the ambiguity function and range-Doppler-angle estimation. 
         The results demonstrate that the proposed OCDM-FMCW waveform exhibits superior resilience to Doppler effects while maintaining sensing capabilities for range, velocity, and angle estimation. Moreover, the communication performance is assesed via compehensive bit error rate (BER) simulations. The numerical results validate the viability of the proposed design, demonstrating its capability to serve as a promising dual-functional waveform for future ISAC systems in challenging operational environments.
     \end{abstract}
 
@@ -61,9 +61,9 @@
         
         Third, OFDM signals exhibit high range sidelobes in their ambiguity functions, which can mask weak targets near strong reflectors in cluttered environments \cite{ici_effect, interference}. Furthermore, the high peak-to-average power ratio (PAPR) inherent to OFDM requires significant amplifier back-off, thereby reducing overall power efficiency \cite{ofdm_papr, ofdm_fmcw}.
 
-        To address these challenges, particularly under high mobility conditions, orthogonal chirp division multiplexing (OCDM), derived from OFDM principles, is proposed as a promising alternative for ISAC applications \cite{ocdm_reference_paper}. Utilizing chirp signals via the Fresnel transform, to provide inherent robustness against Doppler-induced ICI. Meanwhile, frequency modulated continous wave (FMCW) is widely deployed in radar applications due to its simplicity, high range resolution, and robustness \cite{fmcw_radar_reference}. A recent study demonstrates that OFDM-FMCW integration enhances sensing without degrading communication link \cite{ofdm_papr}. Moreover, the resulted improving in sensing accuracy further aids receiver channel estimation \cite{channel_estimation_using_fmcw}. Motivated by these benefits, we propose a novel hybrid OCDM combined with FMCW (OCDM-FMCW) waveform to meet the stringent requirement of 6G ISAC networks. The proposed architecture pairs OCDM’s inherent Doppler resilience with FMCW’s sensing efficiency, leveraging the advantages of both schemes to enhance communication in high-mobility channels while improving sensing resolution.
+        To address these challenges, particularly under high mobility and sensing echo interference conditions, orthogonal chirp division multiplexing (OCDM), derived from OFDM principles, is proposed as a promising alternative for ISAC applications \cite{ocdm_reference_paper}. Utilizing chirp signals via the Fresnel transform, to provide inherent robustness against Doppler-induced ICI. Meanwhile, frequency modulated continous wave (FMCW) is widely deployed in radar applications due to its simplicity, high range resolution, and robustness \cite{fmcw_radar_reference}. A recent study demonstrates that OFDM-FMCW integration enhances sensing without degrading communication link \cite{ofdm_papr}. Moreover, the resulted improving in sensing accuracy further aids receiver channel estimation \cite{channel_estimation_using_fmcw}. Motivated by these benefits, we propose a novel hybrid OCDM combined with FMCW (OCDM-FMCW) waveform to meet the stringent requirement of 6G ISAC networks. The proposed architecture pairs OCDM’s inherent Doppler resilience with FMCW’s sensing efficiency, leveraging the advantages of both schemes to enhance communication in high-mobility channels while improving sensing resolution.
 
-        The main contributions of this study are summarized as follows. First, a systematic analysis of the key limitations of OFDM in monostatic ISAC settings, with particular emphasis on static channels, echo-induced interference, and high-mobility operation, is provided. Second, a comparative evaluation of communication and sensing performance for OFDM and OCDM under multipath Rayleigh fading and mobility conditions is presented. Third, the proposed OCDM-FMCW frame structure tailored to the requirements of ISAC systems is introduced. Fourth, the sensing capability of the proposed design is validated through comprehensive computer simulations, using range–Doppler–angle estimation and ambiguity function analysis.
+        The main contributions of this study are summarized as follows. First, a systematic analysis of the key limitations of OFDM in monostatic ISAC settings, with particular emphasis on echo-induced interference, and high-mobility operation, is provided. Second, a comparative evaluation of communication and sensing performance for OFDM and OCDM under multipath Rayleigh fading and mobility conditions is presented. Third, the proposed OCDM-FMCW frame structure tailored to the requirements of ISAC systems is introduced. Fourth, the sensing capability of the proposed design is validated through comprehensive computer simulations, using range–Doppler–angle estimation and ambiguity function analysis.
     
         The rest of the paper is organized as follows. In Section II, the proposed OCDM-FMCW waveform design is presented. In Section III, the channel model is described. In Section IV, the simulation results for both communication and sensing performance are discussed. Finally, in Section V, the key features of the OCDM-FMCW waveform are summarized and the paper is concluded.
     
@@ -89,7 +89,7 @@
             % OFDM signals suffer from high Peak-to-Average Power Ratio (PAPR) due to the constructive addition of multiple subcarriers in the time domain \cite{ofdm_fmcw}. High PAPR forces power amplifiers to operate with significant back-off from their saturation point to avoid nonlinear distortion, reducing power efficiency. In battery-powered mobile platforms or power-constrained defence systems, this inefficiency is particularly undesirable. Moreover, for sensing applications requiring maximum transmit power to achieve long detection ranges, PAPR-induced power limitations directly compromise system performance.
 
     \section{Proposed OCDM-FMCW Waveform Design}
-        In this study, a monostatic ISAC configuration in an urban environment is considered. As illustrated in Fig. \ref{fig:urban_scenario}, a base station (BS) serves a dual functional purpose: it communicates with a user equipment (UE) via multicarrier waveforms, while simultaneously senses the environment through echoes reflectedfrom unmanned aerial vehicles (UAVs). 
+        In this study, a monostatic ISAC configuration in an urban environment is considered. As illustrated in Fig. \ref{fig:urban_scenario}, a base station (BS) serves a dual functional purpose: it communicates with a user equipment (UE) via multicarrier waveforms, while simultaneously senses the environment through echoes reflected from unmanned aerial vehicles (UAVs). 
 
         To address this dynamic urban environment, we propose a hybrid OCDM-FMCW waveform. OCDM provides chirp-based Doppler resilience, ensuring reliable high-mobility communications where standard OFDM fails. To overcome the severe range ambiguities inherent to pure multicarrier sensing, we integrate an FMCW component, whose continuous linear chirp guarantees unambiguous, high-resolution multi-target detection.
 
@@ -106,7 +106,7 @@
             \includegraphics[width=1\linewidth, height=0.11\textheight]{Figures/transceiver.pdf}
             \caption{OCDM-FMCW transceiver architecture with superposition of communication and FMCW signals. $t$, $r$, $s$, $\hat{H}$, and $\hat{t}$ represent transmitted, received, estimated channel frequency response, and the recovered transmitted signals, respectively.}
             \label{fig:transmitter}
-            \vspace{-0.4cm}
+            \vspace{-0.3cm}
         \end{figure*}  
  
         \subsection{Frame Structure Design}
@@ -158,8 +158,8 @@
             \end{equation}
             This formulation demonstrates that activating a single index $k_r$ naturally yields a pure, unmodulated orthogonal chirp. This sequence forms the core radar transmission vector $\mathbf{t}_{FMCW}$, enabling unified sensing and communication via shared hardware.
 
-        \subsection{Transmitter and Receiver Architecture}
-            The transceiver architecture is illustrated in Fig. \ref{fig:transmitter}. After multipath channel transmission, the receiver synchronizes the composite received signal $\mathbf{r}$ via the ZC preamble. The signal separator then isolates the received vectors $\mathbf{r}_{\text{FMCW}}$ and $\mathbf{r}_{\text{Payload}}$. Assuming CP lengths exceed the maximum channel delay spread, linear convolution becomes circular ($\circledast$), yielding the ISI-free payload:
+        \subsection{Receiver Architecture}
+            The transceiver architecture is illustrated in Fig. \ref{fig:transmitter}. Following multipath channel transmission, the receiver synchronizes the composite received signal $\mathbf{r}$ via the ZC preamble. The signal separator then isolates the received vectors $\mathbf{r}_{\text{FMCW}}$ and $\mathbf{r}_{\text{Payload}}$ based on the predefined length information within the transmitted frame. Assuming CP lengths exceed the maximum channel delay spread, linear convolution becomes circular ($\circledast$), yielding the ISI-free payload:
             \begin{equation}
                 \mathbf{r}_{\text{Payload}} = \mathbf{t}_{\text{Payload}} \circledast \mathbf{h} + \mathbf{w}
             \end{equation}
@@ -206,7 +206,7 @@
             \end{equation}
             where $D = \frac{2RF_s}{c}$ is the round-trip delay in samples for target range $\text{$R$}$, $F_s$ is the sampling rate, and $c$ is the speed of light. $\alpha = 10^{A_{dB}/20}$ is the echo attenuation with $A_{dB}$ denoting the two-way radar path loss in decibels, encompassing both the round-trip propagation attenuation and the target's radar cross-section (RCS). $\phi \sim \mathcal{U}[0,2\pi)$ is uniformly distributed random phase introduced by the target reflection.
 
-        \subsection{Scenario 3: High-Mobility Channel}
+        \subsection{Scenario 2: High-Mobility Channel}
             This scenario models a doubly-selective Rayleigh fading channel without radar echoes. Due to mobility-induced Doppler spreads, the channel coefficients vary within each symbol duration. The $n$-th received sample is expressed as:
             \begin{equation}
                 r[n] = \sum_{\ell=0}^{L-1} \sqrt{p_\ell} \tilde{h}_\ell[n] s[n-d_\ell] + w[n]
@@ -261,12 +261,12 @@
 % 
                 % Simulation results demonstrate that the proposed waveform provides communication performance equivalent to the OFDM baseline in static environments. Specifically, both waveforms achieve a BER of $10^{-4}$ at an SNR of approximately 17 dB for QPSK, and a BER of $10^{-3}$ at 22 dB for 16-QAM. These findings confirm that OCDM sustains fundamental communication reliability without any performance degradation in the absence of mobility and sensing interference.
             
-            \subsubsection{Scenario 2: Echo Interference Impact}
+            \subsubsection{Scenario 1: Echo Interference Impact}
                 Fig. \ref{fig:echo_diversity} illustrates the BER performance under radar echo interference. The results show a clear transition from a noise-limited regime (0–15 dB) to an interference-limited regime ($>20$ dB), where the radar echo dominates thermal noise.
 
                 Unlike OFDM, which degrades to an error floor of approximately $1.5 \times 10^{-2}$ for QPSK, OCDM leverages multipath diversity to achieve a significantly lower floor of roughly $1.3 \times 10^{-3}$. This error floor mechanism is rooted in the equalization process. The receiver employs an MMSE equalizer with a weight matrix $\mathbf{W}$ \cite{ocdm_reference_paper}. Since radar echo power scales proportionally with transmit power, the maximum achievable signal-to-interference ratio is fundamentally bounded. Furthermore, at high SNRs, the $\text{SNR}^{-1}$ regularization term approaches zero, causing the MMSE equalizer to asymptotically converge to a zero-forcing (ZF) behavior. Consequently, it cannot fully suppress this proportional residual interference, yielding the observed error floors.
             
-            \subsubsection{Scenario 3: High-Mobility Performance}
+            \subsubsection{Scenario 2: High-Mobility Performance}
                 Fig. \ref{fig:mobility_ber} illustrates the BER performance as a function of user velocity in an echo-free doubly-selective channel. This scenario highlights the most significant performance differential between the two waveforms.
 
                 As mobility increases, OFDM experiences severe BER degradation for both QPSK and 16-QAM due to the Doppler-induced loss of subcarrier orthogonality. Conversely, OCDM exhibits enhanced robustness to high Doppler spreads by leveraging its chirp-based signal structure. Specifically, at a velocity of 300 km/h, OCDM QPSK maintains a BER of approximately $10^{-3}$, outperforming OFDM by nearly two orders of magnitude. While performance naturally degrades for both waveforms at extreme velocities up to 500 km/h, OCDM consistently demonstrates superior communication resilience across the evaluated mobility range.
