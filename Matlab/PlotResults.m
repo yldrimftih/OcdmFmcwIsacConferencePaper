@@ -107,8 +107,8 @@ for m_idx = 1:length(ModulationOrderArr)
     semilogy(VelocityKmh, OfdmResults(m_idx,:), '--', 'Color', OfdmColors{m_idx}, 'Marker', OfdmShapes{m_idx}, 'MarkerFaceColor', 'none', 'MarkerEdgeColor', OfdmColors{m_idx}, 'MarkerSize', 10, 'LineWidth', 2);
 end
 
-xlabel('Velocity (km/h)', 'FontSize', 36); 
-ylabel('BER', 'FontSize', 36);
+xlabel('Velocity (km/h)', 'FontSize', 24); 
+ylabel('BER', 'FontSize', 24);
 legend('OCDM QPSK','OCDM 16-QAM', 'OFDM QPSK', 'OFDM 16-QAM', 'Location', 'best', 'FontSize', 18);
 yticks(10.^(-6:0));
 hold off;

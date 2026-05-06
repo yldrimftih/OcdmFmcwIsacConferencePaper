@@ -2,8 +2,8 @@
 \IEEEoverridecommandlockouts
 
 %--------------------- Version Information --------------------
-% Version: 1.7.0
-% Date: 2026-05-03
+% Version: 1.8.0
+% Date: 2026-05-04
 %%-------------------------------------------------------------
 
 % -------------------- Packages --------------------
@@ -21,7 +21,7 @@
 
 \begin{document}
 
-    \title{OCDM-FMCW Waveform Design for ISAC in High-Mobility Defence Applications}
+    \title{OCDM-FMCW: A Dual-Functional Waveform Design for High-Mobility ISAC Networks}
 
     \author{\IEEEauthorblockN{Fatih Yildirim}
     \IEEEauthorblockA{\textit{Dept. of Electrical-Electronics Engineering} \\
@@ -53,45 +53,24 @@
         Integrated sensing and communication (ISAC) systems enable simultaneous information transmission and environmental sensing using shared hardware resources, offering compelling advantages for autonomous vehicles, smart cities, and defense operations \cite{use_cases, beyond_6g, isac_military_purpose}. 
         These applications demand robust waveform designs capable of operating in challenging environments characterized by high mobility and strong clutter.
 
-        Moreover, current 3GPP discussions indicate that orthogonal frequency division multiplexing (OFDM)-based waveforms are expected to remain the baseline for sixth generation (6G) systems, which have attracted growing research interest for ISAC applications \cite{beyond_6g, interference}. However, deploying OFDM in the ISAC frameworks reveals fundamental limitations \cite{zhang2021enablingjointcommunicationradar}. 
+        Moreover, current 3GPP discussions indicate that orthogonal frequency division multiplexing (OFDM)-based waveforms are expected to remain the baseline for sixth generation (6G) systems, attracting growing research interest for ISAC applications \cite{beyond_6g, interference}. However, deploying OFDM in the ISAC frameworks reveals fundamental limitations \cite{zhang2021enablingjointcommunicationradar}. 
         
-        First, a major limitation is the inherent vulnerability of OFDM to Doppler shifts \cite{Doppler_Weakness_OFDM}. Frequency offsets, induced by Doppler shifts in high mobility environments, destroy OFDM's subcarrier orthogonality, leading to severe inter-carrier interference (ICI) \cite{ofdm_drawbacks}. For instance, at a carrier frequency of 3.5 GHz and velocity of 500 km/h, the Doppler shift reaches approximately 1.6 kHz, which corresponds to a significant fraction of typical subcarrier spacings \cite{3GPP_TS_38_201}. 
+        First, a major limitation is the inherent vulnerability of OFDM to Doppler shifts \cite{Doppler_Weakness_OFDM}. Frequency offsets induced by Doppler shifts in high-mobility environments destroy OFDM's subcarrier orthogonality, leading to severe inter-carrier interference (ICI) \cite{ofdm_drawbacks}. For instance, at a carrier frequency of 3.5 GHz and velocity of 500 km/h, the Doppler shift reaches approximately 1.6 kHz, corresponding to a significant fraction of typical subcarrier spacings \cite{3GPP_TS_38_201}. 
         
-        Second, OFDM-based ISAC systems suffer from significant self-interference when sensing echoes contaminate the communication signal. The superposition of these signals creates frequency-selective interference patterns. Under OFDM's symbol per subcarrier mapping, subcarriers experience deep fades due to destructive interference between the communication signal and sensing echo, which leads to irreducible error floors as conventional equalization techniques are insufficient to recover these severely corrupted symbols \cite{ofdm_echo_weakness_book}, \cite{ofdm_echo_weakness_paper}.
+        Second, OFDM-based ISAC systems suffer from significant self-interference when sensing echoes contaminate the communication signal. The superposition of these signals creates frequency-selective interference patterns. Under OFDM's symbol-per-subcarrier mapping, subcarriers experience deep fades due to destructive interference between the communication signal and sensing echo, leading to irreducible error floors as conventional equalization techniques are insufficient to recover these severely corrupted symbols \cite{ofdm_echo_weakness_book, ofdm_echo_weakness_paper}. % 
         
-        Third, OFDM signals exhibit high range sidelobes in their ambiguity functions, which can mask weak targets near strong reflectors in cluttered environments \cite{ici_effect, interference}. Furthermore, the high peak-to-average power ratio (PAPR) inherent to OFDM requires significant amplifier back-off, thereby reducing overall power efficiency \cite{ofdm_papr, ofdm_fmcw}.
+        Third, OFDM signals exhibit high range sidelobes in their ambiguity functions, masking weak targets near strong reflectors in cluttered environments \cite{ici_effect, interference}. Furthermore, the high peak-to-average power ratio (PAPR) inherent to OFDM requires significant amplifier back-off, thereby reducing overall power efficiency \cite{ofdm_papr, ofdm_fmcw}.
 
-        To address these challenges, particularly under high mobility and sensing echo interference conditions, orthogonal chirp division multiplexing (OCDM), derived from OFDM principles, is proposed as a promising alternative for ISAC applications \cite{ocdm_reference_paper}. By utilizing chirp signals via the Fresnel transform, the OCDM provides inherent robustness against Doppler-induced ICI. Meanwhile, frequency-modulated continuous wave (FMCW) is widely deployed in radar applications due to its simplicity, high range resolution, and robustness \cite{fmcw_radar_reference}. A recent study demonstrates that OFDM-FMCW integration enhances sensing without degrading the communication link \cite{ofdm_papr}. Moreover, \cite{channel_estimation_using_fmcw} shows that OFDM-FMCW integration results in improved sensing accuracy, which further aids receiver channel estimation. Motivated by these benefits, we propose a novel hybrid OCDM combined with FMCW (OCDM-FMCW) waveform to meet the stringent requirements of 6G ISAC networks. The proposed architecture pairs OCDM’s inherent Doppler resilience with FMCW’s sensing efficiency, leveraging the advantages of both schemes to enhance communication in high-mobility channels while improving sensing resolution.
+        To address these challenges, particularly under high-mobility and sensing echo interference conditions, orthogonal chirp division multiplexing (OCDM), derived from OFDM principles, is proposed as a promising alternative for ISAC applications \cite{ocdm_reference_paper}. By utilizing chirp signals via the Fresnel transform, OCDM provides inherent robustness against Doppler-induced ICI. Meanwhile, frequency-modulated continuous wave (FMCW) is widely deployed in radar applications due to its simplicity, high range resolution, and robustness \cite{fmcw_radar_reference}. A recent study demonstrates that OFDM-FMCW integration enhances sensing without degrading the communication link \cite{ofdm_papr}. Moreover, \cite{channel_estimation_using_fmcw} shows that OFDM-FMCW integration results in improved sensing accuracy and further aids receiver channel estimation. Motivated by these benefits, we propose a novel hybrid OCDM combined with FMCW (OCDM-FMCW) waveform to meet the stringent requirements of 6G ISAC networks. The proposed architecture pairs OCDM’s inherent Doppler resilience with FMCW’s sensing efficiency, leveraging the advantages of both schemes to enhance communication in high-mobility channels while improving sensing resolution.
 
-        The main contributions of this study are summarized as follows. First, a systematic analysis of the key limitations of OFDM in monostatic ISAC settings, with particular emphasis on echo-induced interference and high-mobility operation, is provided. Second, a comparative evaluation of communication and sensing performance for OFDM and OCDM under multipath Rayleigh fading and mobility conditions is presented. Third, the proposed OCDM-FMCW frame structure tailored to the requirements of ISAC systems is introduced. Fourth, the sensing capability of the proposed design is validated through comprehensive computer simulations, using range–Doppler–angle estimation and ambiguity function analysis.
+        The main contributions of this study are summarized as follows. First, a systematic analysis of the key limitations of OFDM in monostatic ISAC settings, with particular emphasis on echo-induced interference and high-mobility operation, is provided. Second, a comparative evaluation of communication and sensing performance for OFDM and OCDM under multipath Rayleigh fading and mobility conditions is presented. Third, the proposed OCDM-FMCW frame structure tailored to the requirements of ISAC systems is introduced. Fourth, the sensing capability of the proposed design is validated through comprehensive computer simulations using range–Doppler–angle estimation and ambiguity function analysis.
     
         The rest of the paper is organized as follows. In Section II, the proposed OCDM-FMCW waveform design is presented. In Section III, the channel model is described. In Section IV, the simulation results for both communication and sensing performance are discussed. Finally, in Section V, the key features of the OCDM-FMCW waveform are summarized and the paper is concluded.
-    
-    % \section{Drawbacks of OFDM in ISAC Applications}
-        % Despite its widespread adoption in communication systems, OFDM presents several fundamental limitations when applied to ISAC systems, particularly in high-mobility scenarios \cite{mobile_channel_estimation_reference_ofdm}. This section systematically analyzes these drawbacks.
-        % 
-        % \subsection{Doppler Sensitivity and Inter-Carrier Interference}
-% 
-            % The most critical limitation of OFDM in high-mobility ISAC applications is its inherent sensitivity to Doppler effects \cite{ofdm_drawbacks}. In OFDM, orthogonality between subcarriers is maintained in the frequency domain through careful spacing of sinusoidal carriers. However, when the transmitter, receiver, or reflecting targets are in motion, Doppler shifts introduce frequency offsets that destroy this orthogonality, causing energy from one subcarrier to leak into adjacent subcarriers.
-% 
-            % For high-speed platforms such as aircraft or fast-moving ground vehicles, the maximum Doppler shift $f_d = \frac{v}{c}f_c$ can be substantial. At a carrier frequency of 3.5 GHz and velocity of 500 km/h (approximately 139 m/s), the Doppler shift reaches approximately 1.6 kHz. With typical OFDM subcarrier spacings of 15 kHz as in LTE \cite{3GPP_TS_36_201} or 60 kHz as in 5G NR \cite{3GPP_TS_38_201}, this Doppler shift represents a significant fraction of the subcarrier spacing, leading to severe Inter-Carrier Interference.
-% 
-            % Furthermore, in ISAC scenarios, the communication receiver must contend with echoes from moving targets superimposed on the direct communication signal. Each moving target introduces its own Doppler shift, creating a complex interference environment where multiple Doppler-shifted replicas of the transmitted signal overlap in the frequency domain.
-    % 
-        % \subsection{High Sidelobes in Sensing Applications}
-% 
-            % The ambiguity function characterizes a waveform's ability to resolve targets in range and velocity dimensions. For effective radar operation, the ambiguity function should have a sharp peak at zero delay and zero Doppler, with low sidelobes elsewhere to minimize false alarms and enable detection of weak targets in the presence of strong clutter. OFDM signals exhibit high range sidelobes in their ambiguity functions \cite{ici_effect, interference}. 
-% 
-            % OFDM's rectangular pulse shape in the time domain results in sinc-function sidelobes in the frequency domain. When used for sensing, these high sidelobes can mask weak targets located near strong reflectors, limiting the system's ability to detect multiple targets simultaneously. This is particularly problematic in cluttered urban or battlefield environments where strong returns from buildings, terrain, or large vehicles can obscure weaker targets of interest.
-% 
-        % \subsection{Peak-to-Average Power Ratio}
-% 
-            % OFDM signals suffer from high Peak-to-Average Power Ratio (PAPR) due to the constructive addition of multiple subcarriers in the time domain \cite{ofdm_fmcw}. High PAPR forces power amplifiers to operate with significant back-off from their saturation point to avoid nonlinear distortion, reducing power efficiency. In battery-powered mobile platforms or power-constrained defence systems, this inefficiency is particularly undesirable. Moreover, for sensing applications requiring maximum transmit power to achieve long detection ranges, PAPR-induced power limitations directly compromise system performance.
 
     \section{Proposed OCDM-FMCW Waveform Design}
-        In this study, a monostatic ISAC configuration in an urban environment is considered. As illustrated in Fig. \ref{fig:urban_scenario}, a base station (BS) serves a dual functional purpose: it communicates with a user equipment (UE) via multicarrier waveforms, while simultaneously senses the environment through echoes reflected from unmanned aerial vehicles (UAVs). 
+        In this study, a monostatic ISAC configuration in an urban environment is considered. As illustrated in Fig. \ref{fig:urban_scenario}, a base station (BS) serves a dual functional purpose: to communicate with a user equipment (UE) via multicarrier waveforms while simultaneously sensing the environment through echoes reflected from unmanned aerial vehicles (UAVs). 
 
-        To address this dynamic urban environment, we propose a hybrid OCDM-FMCW waveform. In the proposed waveform, OCDM is utilized to provide chirp-based Doppler resilience, ensuring reliable high-mobility communications where standard OFDM fails. On the other hand, to overcome the severe range ambiguities inherent to pure multicarrier sensing, FMCW is deployed to introduce a continuous linear chirp that guarantees unambiguous, high-resolution multi-target detection. The architectural design of the proposed hybrid frame is given in the following subsection.
+        To address this dynamic urban environment, we propose a hybrid OCDM-FMCW waveform. In the proposed waveform, OCDM provides chirp-based Doppler resilience, ensuring reliable high-mobility communications where standard OFDM fails. To overcome the severe range ambiguities inherent to pure multicarrier sensing, FMCW is deployed to introduce a continuous linear chirp guaranteeing unambiguous, high-resolution multi-target detection. The architectural design of the proposed hybrid frame is given in the following subsection.
 
         \begin{figure}[t!]
             \centering
@@ -104,24 +83,25 @@
         \begin{figure*}[t!]
             \centering
             \includegraphics[width=1\linewidth, height=0.11\textheight]{Figures/transceiver.pdf}
-            \caption{OCDM-FMCW transceiver architecture with superposition of communication and FMCW signals. $\mathbf{t}$, $\mathbf{r}$, $\mathbf{s}$, $\hat{\mathbf{H}}$, and $\hat{\mathbf{t}}$ represent the transmitted symbol vector, received signal, transmitted frame, estimated channel frequency response, and the equalized payload, respectively.}
+            \caption{OCDM-FMCW transceiver architecture with superposition of communication and FMCW signals.}
             \label{fig:transmitter}
             \vspace{-0.3cm}
         \end{figure*}  
  
         \subsection{Frame Structure Design}
-            In order to prevent mutual interference between sensing and communication, we propose a flexible time division multiplexing frame composed of two distinct waveform blocks: the FMCW pilot sequence and the multicarrier OCDM sequence. Let $\mathbf{t}_{FMCW} \in \mathbb{C}^{N_F \times 1}$ and $\mathbf{t}_{Payload} \in \mathbb{C}^{N \times 1}$ denote the FMCW pilot and OCDM data sequences with lengths $N_F$ and $N$, respectively. To effectively prevent inter-symbol interference (ISI) between these disparate waveform blocks, each sequence is appended with an independent cyclic prefix (CP) of length $N_{CP}$ acting as a crucial guard interval. Then, the proposed transmitted hybrid frame, $\mathbf{s} \in \mathbb{C}^{N_s \times 1}$, with $N_s = N_z + N_F + N + 2N_{CP}$, is constructed by sequentially concatenating these CP-appended blocks with a Zadoff-Chu (ZC) synchronization preamble $\mathbf{z} \in \mathbb{C}^{N_z \times 1}$ as follows:
+            We adopt a time-division multiplexing frame to prevent mutual interference between sensing and communication. The proposed transmitted hybrid frame is constructed by sequentially concatenating a Zadoff-Chu (ZC) synchronization preamble, the FMCW pilot block, and the OCDM payload block, where the FMCW pilot and OCDM payload are each appended with their own independent cyclic prefix (CP) acting as a guard interval against inter-symbol interference (ISI). The transmitted frame is expressed as:
             \begin{equation}
-                \mathbf{s} = [\mathbf{z}^T, \mathbf{t}_{FMCW}^T, \mathbf{t}_{Payload}^T]^T.
+                \mathbf{s} = [\mathbf{z}^T, \mathbf{t}_{FMCW}^T, \mathbf{t}_{Payload}^T]^T
             \end{equation}
+            where $\mathbf{z} \in \mathbb{C}^{N_z \times 1}$ is the ZC preamble, $\mathbf{t}_{FMCW} \in \mathbb{C}^{N_F \times 1}$ is the FMCW pilot with CP length $N_{CP}^{F}$, $\mathbf{t}_{Payload} \in \mathbb{C}^{N \times 1}$ is the OCDM payload with CP length $N_{CP}^{P}$, and $\mathbf{s} \in \mathbb{C}^{N_s \times 1}$ with $N_s = N_z + N_F + N + N_{CP}^{F} + N_{CP}^{P}$. The generation of $\mathbf{t}_{Payload}$ and $\mathbf{t}_{FMCW}$ via the inverse discrete Fresnel transform (IDFnT) is detailed in the following subsection.
 
         \subsection{Orthogonal Chirp Division Multiplexing}
-            In the proposed hybrid frame, the OCDM component, $\mathbf{t}_{Payload}$, employs orthogonal chirp basis functions \cite{ocdm_reference_paper} and is generated by transforming an $N \times 1$ data symbol vector $\mathbf{x}$ via the inverse discrete Fresnel transform (IDFnT). For computational efficiency, the IDFnT operation is decomposed into an inverse fast Fourier transform (IFFT) flanked by quadratic phase rotations involving the Hermitian transposes (denoted by $(\cdot)^H$) of two diagonal phase matrices, and $\mathbf{t}_{Payload}$ is obtained as follows:
+            OCDM employs orthogonal chirp basis functions generated via the IDFnT \cite{ocdm_reference_paper}. For a generic Fresnel-domain input vector $\mathbf{u} \in \mathbb{C}^{N \times 1}$, the IDFnT produces the time-domain output $\mathbf{x} \in \mathbb{C}^{N \times 1}$. For computational efficiency, the IDFnT is decomposed into an inverse fast Fourier transform (IFFT) flanked by quadratic phase rotations:
             \begin{equation}
-                \mathbf{t}_{Payload} = \boldsymbol{\Theta}_1^H \mathbf{F}_N^{-1} \boldsymbol{\Theta}_2^H \mathbf{x}
+                \mathbf{x} = \boldsymbol{\Theta}_1^H \mathbf{F}_N^{-1} \boldsymbol{\Theta}_2^H \mathbf{u}
+                \label{eq:idfn_transform}
             \end{equation}
-            where $\mathbf{F}_N^{-1} \in \mathbb{C}^{N \times N}$ denotes the IFFT matrix, while $\boldsymbol{\Theta}_1, \boldsymbol{\Theta}_2 \in \mathbb{C}^{N \times N}$ are diagonal matrices containing the constituent quadratic phase sequences. Based on the parity of the total number of subchirps $N$, the $n$-th and $k$-th diagonal entries of these matrices, $\Theta_1(n)$ and $\Theta_2(k)$, are defined as:
-
+            where $\mathbf{F}_N^{-1} \in \mathbb{C}^{N \times N}$ is the IFFT matrix, $\boldsymbol{\Theta}_1, \boldsymbol{\Theta}_2 \in \mathbb{C}^{N \times N}$ are diagonal matrices containing the quadratic phase sequences, and $(\cdot)^H$ denotes the Hermitian transpose. Based on the parity of $N$, the $n$-th and $k$-th diagonal entries of these matrices, $\Theta_1(n)$ and $\Theta_2(k)$, are defined as:
             \begin{equation}
                 \Theta_1(n) = e^{-j\frac{\pi}{4}} \times 
                 \begin{cases} 
@@ -138,10 +118,10 @@
                 \end{cases}
                 \label{eq:phase_sequences2}
             \end{equation}
-            where $k$ and $n$ denote the discrete subchirp and time indices $k, n \in \{0, 1, \dots, N-1\}$.
+            where $k, n \in \{0, 1, \dots, N-1\}$ are the discrete subchirp and time indices, respectively. %For OCDM payload generation, the input is quadrature amplitude modulation (QAM) mapped data symbol vector, i.e., $\mathbf{u} = \mathbf{d}$, yielding $\mathbf{x} = \mathbf{t}_{Payload}$.
 
         \subsection{FMCW Generation within OCDM Framework}
-            The FMCW component of the proposed hybrid frame, $\mathbf{t}_{FMCW}$, is natively generated within the OCDM framework using the IDFnT, mapping a single Fresnel-domain impulse to a continuous time-domain linear chirp. For $N_F$ being the FMCW sequence length in samples, we define a sparse Fresnel-domain pilot vector $P(k)$, $k \in \{0,1,\cdots, N_F-1\}$, which is zero everywhere except at a designated radar index $k_r$:
+            The FMCW component $\mathbf{t}_{FMCW}$ is natively generated within the OCDM framework by applying the IDFnT in (\ref{eq:idfn_transform}) to a sparse Fresnel-domain pilot vector. Specifically, for an FMCW sequence length of $N_F$ samples, the input vector $\mathbf{u} \in \mathbb{C}^{N_F \times 1}$ has entries $P(k)$ that are zero everywhere except at a designated radar index $k_r$:
             \begin{equation}
                 P(k) = 
                 \begin{cases} 
@@ -149,92 +129,79 @@
                     0, & k \neq k_r 
                 \end{cases}
             \end{equation}
-
-            Therefore, the discrete-time FMCW pilot waveform $t_{FMCW}(n)$, where $n$ denotes the discrete time index, is synthesized via an $N_F$-point IDFnT and scaled by $\sqrt{N_F}$ for energy normalization. By substituting $P(k)$, the summation inherently collapses to a single term:
+            Substituting $P(k)$ into (\ref{eq:idfn_transform}) and applying the corresponding $N_F$-point IDFnT, the summation collapses to a single term:
             \begin{equation}
                 \begin{split}
                     t_{FMCW}(n) &= \frac{\Theta_1^*(n)}{\sqrt{N_F}} \sum_{k=0}^{N_F-1} P(k)\,\Theta_2^*(k)\,e^{-j\frac{2\pi}{N_F}nk} \\
                                 &= \Theta_1^*(n)\,\Theta_2^*(k_r)\,e^{-j\frac{2\pi}{N_F}n k_r}
                 \end{split}
             \end{equation}
-            where $\Theta_1(n)$ and $\Theta_2(k)$ follow the definitions in \eqref{eq:phase_sequences1} and \eqref{eq:phase_sequences2} with $N$ replaced by $N_F$, and $(\cdot)^*$ denotes complex conjugation. This expression demonstrates that activating a single index $k_r$ naturally yields a pure, unmodulated orthogonal chirp. This sequence forms the core radar transmission vector $\mathbf{t}_{FMCW}$, enabling unified sensing and communication via shared hardware.
+            where $\Theta_1(n)$ and $\Theta_2(k)$ follow (\ref{eq:phase_sequences1}) and (\ref{eq:phase_sequences2}) with $N$ replaced by $N_F$, and $(\cdot)^*$ denotes complex conjugation. Activating a single index $k_r$ naturally yields a pure unmodulated orthogonal chirp, forming the radar transmission vector $\mathbf{t}_{FMCW}$ and enabling unified sensing and communication via shared hardware.
 
         \subsection{Receiver Architecture}
-            The transceiver architecture of the proposed hybrid OCDM-FMCW waveform is illustrated in Fig. \ref{fig:transmitter}. Following multipath channel transmission, the composite received signal $\mathbf{r} \in \mathbb{C}^{N_s \times 1}$ at the receiver is given by:
+            The transceiver architecture of the proposed waveform is illustrated in Fig. \ref{fig:transmitter}. Following multipath channel transmission, the composite received signal is given by:
             \begin{equation}
                 \mathbf{r} = \mathbf{s} \circledast \mathbf{h} + \mathbf{w}
             \end{equation}
-            where $\mathbf{h} \in \mathbb{C}^{L \times 1}$ is the channel impulse response (CIR) vector with $L$ denoting the number of resolvable multipath taps, and $\mathbf{w} \in \mathbb{C}^{N_s \times 1}$ is the additive white Gaussian noise (AWGN) vector with elements following $w(n) \sim \mathcal{CN}(0, \sigma_\text{w}^2)$, where $\sigma_\text{w}^2$ denotes the noise variance.
+            where $\mathbf{r} \in \mathbb{C}^{N_s \times 1}$ is the received signal, $\mathbf{h} \in \mathbb{C}^{L \times 1}$ is the channel impulse response (CIR) vector with $L$ resolvable multipath taps, and $\mathbf{w} \in \mathbb{C}^{N_s \times 1}$ is the additive white Gaussian noise (AWGN) vector with elements $\text{w(n)} \sim \mathcal{CN}(0, \sigma_\text{w}^2)$.
             
-            The receiver synchronizes $\mathbf{r}$ via the ZC preamble. The signal separator then isolates the received vectors $\mathbf{r}_{\text{FMCW}} \in \mathbb{C}^{N_F \times 1}$ and $\mathbf{r}_{\text{Payload}} \in \mathbb{C}^{N \times 1}$ based on the predefined length information within the transmitted frame. Assuming CP lengths exceed the maximum channel delay spread, linear convolution becomes circular ($\circledast$), yielding the ISI-free payload:
+            The receiver synchronizes $\mathbf{r}$ via the ZC preamble. The signal separator then isolates $\mathbf{r}_{\text{FMCW}} \in \mathbb{C}^{N_F \times 1}$ and $\mathbf{r}_{\text{Payload}} \in \mathbb{C}^{N \times 1}$ based on the predefined block lengths. Since the CP length exceeds the maximum channel delay spread, linear convolution becomes circular ($\circledast$), yielding the ISI-free payload:
             \begin{equation}
                 \mathbf{r}_{\text{Payload}} = \mathbf{t}_{\text{Payload}} \circledast \mathbf{h} + \mathbf{w}_{\text{Payload}}
             \end{equation}
             where $\mathbf{w}_{\text{Payload}} \in \mathbb{C}^{N \times 1}$ is the corresponding noise segment.
             
-            For channel estimation, a least squares (LS) estimate is initially obtained from the FMCW pilot block as $\hat{\mathbf{H}}_{LS} = \mathbf{R}_{\text{FMCW}} \oslash \mathbf{T}_{\text{FMCW}}$, where $\mathbf{R}_{\text{FMCW}}, \mathbf{T}_{\text{FMCW}} \in \mathbb{C}^{N_F \times 1}$ are the frequency-domain representations of $\mathbf{r}_{\text{FMCW}}$ and $\mathbf{t}_{\text{FMCW}}$, and $\oslash$ denotes element-wise division. The LS estimate is then dimensionally adapted to the communication grid via DFT-based smoothing, yielding the recovered frequency response $\hat{\mathbf{H}} \in \mathbb{C}^{N \times 1}$ aligned with the OCDM payload. The receiver then applies minimum mean square error (MMSE) equalization. Following the receiver processing chain, the equalized sequence $\hat{\mathbf{t}}_{\text{Payload}}$ is obtained directly after the FFT and MMSE blocks by:
+            The estimated channel frequency response is obtained by least squares (LS) estimation from the FMCW pilot block, followed by discrete Forier transform (DFT)-based smoothing to align with the communication grid, yielding $\hat{\mathbf{H}} \in \mathbb{C}^{N \times 1}$. The receiver then applies minimum mean square error (MMSE) equalization:
             \begin{equation}
                 \hat{\mathbf{t}}_{\text{Payload}} = \mathbf{W}_{\text{MMSE}} \mathbf{F}_N \mathbf{r}_{\text{Payload}}
             \end{equation}
-            where $\mathbf{W}_{\text{MMSE}} \in \mathbb{C}^{N \times N}$ is the diagonal MMSE weight matrix constructed using $\hat{\mathbf{H}}$ and the noise variance, and $\mathbf{F}_N \in \mathbb{C}^{N \times N}$ denotes the FFT matrix. Subsequently, $\hat{\mathbf{t}}_{\text{Payload}}$ is processed through the DFnT and IFFT blocks to recover the estimated data symbols in the mapped domain.
-            
-            Then, the recovered QAM symbol vector $\hat{\mathbf{x}} \in \mathbb{C}^{N \times 1}$ is obtained using the following sequential chain process as follows:
+            where $\mathbf{W}_{\text{MMSE}} \in \mathbb{C}^{N \times N}$ is the diagonal MMSE weight matrix constructed from $\hat{\mathbf{H}}$ and $\sigma_\text{w}^2$, and $\mathbf{F}_N \in \mathbb{C}^{N \times N}$ is the FFT matrix. The equalized sequence $\hat{\mathbf{t}}_{\text{Payload}}$ is then processed through the discrete Fresnel transform (DFnT) and IFFT blocks to recover the data symbols. The QAM symbol estimate $\hat{\mathbf{d}} \in \mathbb{C}^{N \times 1}$ is obtained as:
             \begin{equation}
-                \hat{\mathbf{x}} = \mathbf{F}_N^{-1} \mathbf{\Theta}_2 \mathbf{F}_N \mathbf{\Theta}_1 \hat{\mathbf{t}}_{\text{Payload}}
+                \hat{\mathbf{d}} = \mathbf{F}_N^{-1} \boldsymbol{\Theta}_2 \mathbf{F}_N \boldsymbol{\Theta}_1 \hat{\mathbf{t}}_{\text{Payload}}
             \end{equation}
-            where $\mathbf{\Theta}_1$ and $\mathbf{\Theta}_2$ are $N \times N$ diagonal matrices containing the discrete quadratic phase sequences as defined in \eqref{eq:phase_sequences1} and \eqref{eq:phase_sequences2} respectively, and $\mathbf{F}_N^{-1}$ is the $N \times N$ IFFT matrix. Finally, $\hat{\mathbf{x}}$ undergoes parallel-to-serial (P/S) conversion and QAM demapping to reconstruct the bit stream.
+            Finally, $\hat{\mathbf{d}}$ undergoes parallel-to-serial (P/S) conversion and QAM demapping to reconstruct the bit stream.
 
         \subsection{Radar Sensing}
-            Aggregating the pilot-derived channel estimates across multiple frames and antennas yields the multidimensional channel tensor $\hat{\mathcal{H}} \in \mathbb{C}^{N \times N_f \times N_a}$, where $N$, $N_f$, and $N_a$ denote the number of subcarriers, frames, and antennas, respectively. The 3D radar power cube, denoted as $\mathcal{P} \in \mathbb{C}^{N \times N_f \times N_a}$, is theoretically formulated via cascaded transformations:
+            Aggregating the pilot-derived channel estimates across multiple frames and antennas yields the multidimensional channel tensor $\hat{\mathbf{H}} \in \mathbb{C}^{N \times N_f \times N_a}$, where $N$, $N_f$, and $N_a$ denote the number of subcarriers, frames, and antennas, respectively. The 3D radar power cube $\mathcal{P} \in \mathbb{C}^{N \times N_f \times N_a}$ is formulated via cascaded transformations:
             \begin{equation}
-                \mathcal{P} = \mathcal{F}_{\text{spatial}} \big\{ \mathcal{F}_{\text{slow}} \big\{ \mathcal{F}_{\text{fast}}^{-1} \{ \hat{\mathcal{H}} \} \big\} \big\}
+                \mathcal{P} = \mathcal{F}_{\text{spatial}} \big\{ \mathcal{F}_{\text{slow}} \big\{ \mathcal{F}_{\text{fast}}^{-1} \{ \hat{\mathbf{H}} \} \big\} \big\}
             \end{equation}
-            where $\mathcal{F}_{\text{fast}}^{-1}$ applies an $N$-point IFFT along the fast-time (subcarrier) dimension, while $\mathcal{F}_{\text{slow}}$ and $\mathcal{F}_{\text{spatial}}$ apply $N_f$-point and $N_a$-point FFTs along the slow-time (frame) and spatial (antenna) dimensions, respectively. For optimal computational efficiency, instead of evaluating the full 3D tensor $\mathcal{P}$, a 2D range-Doppler map is initially generated via non-coherent spatial integration over the $N_a$ antennas. Following a CFAR-based peak detection algorithm with sequential masking to isolate discrete targets, $\mathcal{F}_{\text{spatial}}$ is applied exclusively at the identified range-Doppler bins. This efficient extraction yields the final estimated target parameter set $\mathcal{X}(r, v, \varphi)$, containing the discrete range ($r$), velocity ($v$), and angle of arrival ($\varphi$) for each detected target.
+            where $\mathcal{F}_{\text{fast}}^{-1}$ applies an $N$-point IFFT along the fast-time (subcarrier) dimension, while $\mathcal{F}_{\text{slow}}$ and $\mathcal{F}_{\text{spatial}}$ apply $N_f$-point and $N_a$-point FFTs along the slow-time (frame) and spatial (antenna) dimensions, respectively. For computational efficiency, instead of evaluating the full 3D tensor, a 2D range-Doppler map is initially generated via non-coherent spatial integration over the $N_a$ antennas. After a CFAR-based peak detection algorithm with sequential masking isolates discrete targets, $\mathcal{F}_{\text{spatial}}$ is applied exclusively at the identified range-Doppler bins. This efficient extraction yields the estimated target parameter set $\mathcal{X}(r, v, \theta)$ containing the range ($r$), velocity ($v$), and angle of arrival ($\theta$) for each detected target.
 
-            The accuracy of the estimated parameter set $\mathcal{X}(r, v, \varphi)$ is evaluated using the root mean square error (RMSE) over $M$ Monte Carlo realizations. For each estimated parameter $\xi \in \{r, v, \varphi\}$ associated with a given target, the RMSE is defined as:
+            The accuracy of $\mathcal{X}(r, v, \theta)$ is evaluated using the root mean square error (RMSE) over $M$ Monte Carlo realizations. For each estimated parameter $\xi \in \{r, v, \theta\}$, the RMSE is defined as:
             \begin{equation}
                 \text{RMSE}_\xi = \sqrt{\frac{1}{M} \sum_{m=1}^{M} \left( \hat{\xi}^{(m)} - \xi \right)^2}
                 \label{eq:rmse}
             \end{equation}
-            where $\hat{\xi}^{(m)}$ denotes the estimate obtained in the $m$-th Monte Carlo trial and $\xi$ is the corresponding ground-truth value. This metric is employed in Section IV to quantitatively assess the sensing performance of the proposed waveform.
+            where $\hat{\xi}^{(m)}$ is the estimate obtained in the $m$-th trial and $\xi$ is the ground-truth value. This metric is employed in Section IV to assess the sensing performance of the proposed waveform.
 
     \section{Channel Model}
-        % To evaluate the performance of the proposed waveform, we consider two distinct channel scenarios to isolate specific impairments: (A) a time-invariant multipath channel, (B) a static multipath channel with radar target echoes, and (C) a time-varying multipath channel with mobility-induced Doppler shifts.
         To evaluate the performance of the proposed waveform, we consider two distinct channel scenarios to isolate specific impairments: (A) a time-invariant multipath channel with radar target echoes, and (B) a time-varying multipath channel with mobility-induced Doppler shifts.
-            
-        % \subsection{Scenario 1: Static Frequency-Selective Channel}
-            % This scenario considers a time-invariant frequency-selective Rayleigh fading channel with no radar echoes. The $n$-th element of the received signal vector $\mathbf{r}$ is mathematically expressed as:
-            % \begin{equation}
-                % r[n] = \sum_{\ell=0}^{L-1} \sqrt{p_\ell} h_\ell s[n-d_\ell] + w[n]
-                % \label{eq:scenario1}
-            % \end{equation}
-            % where $s[n]$ and $w[n] \sim \mathcal{CN}(0, \sigma_w^2)$ are the $n$-th elements of the transmitted vector $\mathbf{s}$ and the AWGN vector $\mathbf{w}$, respectively. The parameter $\text{L}$ is the total number of multipath taps. Each $\ell$-th tap is characterized by its normalized power $p_\ell$, Rayleigh fading gain $h_\ell \sim \mathcal{CN}(0, 1)$, and sample delay $d_\ell$.
 
         \subsection{Scenario 1: Echo Interference Analysis}
-            % In this scenario, a sensing echo is introduced into the time-invariant multipath channel defined in Scenario 1. The echo is modeled as a delayed and attenuated reflection from targets \cite{beyond_6g}, yielding the $n$-th received sample:
             In this scenario, the proposed waveform is evaluated by introducing a sensing echo into a time-invariant frequency-selective Rayleigh fading channel. The echo is modeled as a delayed and attenuated reflection from targets \cite{beyond_6g}, yielding the $n$-th received sample:
             \begin{equation}
                 r[n] = \sum_{\ell=0}^{L-1} \underbrace{\sqrt{p_\ell} h_\ell s[n-d_\ell]}_{\text{Comm.}} + \underbrace{\alpha e^{j\phi} s[n-D]}_{\text{Sensing Interference}} + w[n]
                 \label{eq:scenario2}
             \end{equation}
-            where $d_\ell$ denotes the discrete-time sample delay of the $\ell$-th multipath tap, $D = \frac{2RF_s}{c}$ is the round-trip delay in samples for target range $R$, $F_s$ is the sampling rate, and $c$ is the speed of light. $\alpha = 10^{A_{dB}/20}$ is the echo attenuation with $A_{dB}$ denoting the two-way radar path loss in decibels, encompassing both the round-trip propagation attenuation and the target's radar cross-section (RCS). $\phi \sim \mathcal{U}[0,2\pi)$ is uniformly distributed random phase introduced by the target reflection.
+            where $p_\ell$, $h_\ell$, and $d_\ell$ denote the normalized power, Rayleigh fading gain, and discrete-time sample delay of the $\ell$-th multipath tap, $D = \frac{2RF_s}{c}$ is the round-trip delay in samples for target range $R$, $F_s$ is the sampling rate, and $c$ is the speed of light. The echo attenuation is $\alpha = 10^{A_{dB}/20}$, where $A_{dB}$ is the two-way radar path loss in decibels, encompassing the round-trip propagation attenuation and the target's radar cross-section (RCS). The reflection phase $\phi \sim \mathcal{U}[0,2\pi)$ is uniformly distributed.
 
         \subsection{Scenario 2: High-Mobility Channel}
-            In this scenario, the proposed hybrid waveform is evaluated under high mobility conditions. The environment is modeled by a doubly-selective Rayleigh fading channel without radar echoes. Due to mobility-induced Doppler spreads, the channel coefficients vary within each symbol duration. Therefore, the $n$-th received sample is expressed as:
+            In this scenario, the proposed waveform is evaluated under high-mobility conditions. The environment is modeled by a doubly-selective Rayleigh fading channel without radar echoes. Due to mobility-induced Doppler spreads, the channel coefficients vary within each symbol duration. The $n$-th received sample is:
             \begin{equation}
                 r[n] = \sum_{\ell=0}^{L-1} \sqrt{p_\ell} \tilde{h}_\ell[n] s[n-d_\ell] + w[n]
                 \label{eq:scenario3}
             \end{equation}
-            where $\tilde{h}_\ell[n]$ represents the time-varying channel coefficient for the $\ell$-th path. To accurately capture the Doppler effects experienced at high velocities, $\tilde{h}_\ell[n]$ is generated using the well-established Jakes fading model \cite{about_jakes_model}:
+            where $\tilde{h}_\ell[n]$ is the time-varying channel coefficient for the $\ell$-th path. To capture Doppler effects at high velocities, $\tilde{h}_\ell[n]$ is generated using the well-established Jakes fading model \cite{about_jakes_model}:
             \begin{equation}
                 \tilde{h}_\ell[n] = \frac{1}{\sqrt{N_s}} \sum_{k=1}^{N_s} e^{j(2\pi f_d \cos(\theta_k)nT_s + \phi_{k,\ell})}
                 \label{eq:jakes_model}
             \end{equation}
-            where $N_s$ denotes the number of scatterers (sinusoids) defined by the Jakes model. The parameter $f_d = \frac{v f_c}{c}$ is the maximum Doppler shift for velocity $v$ and carrier frequency $f_c$, while $T_s$ is the sampling period. For the $k$-th scattering component, $\theta_k = \frac{2\pi k}{4N_s}$ represents the angle of arrival, and $\phi_{k,\ell} \sim \mathcal{U}[-\pi,\pi)$ is the random initial phase. This model captures rapid channel variations experienced at high velocities, following the 3GPP channel model framework\cite{3gpp_tr_38_901}.
+            where $N_s$ is the number of scatterers, $f_d = \frac{v f_c}{c}$ is the maximum Doppler shift for velocity $v$ and carrier frequency $f_c$, $T_s$ is the sampling period, $\theta_k = \frac{2\pi k}{4N_s}$ is the angle of arrival of the $k$-th scattering component, and $\phi_{k,\ell} \sim \mathcal{U}[-\pi,\pi)$ is the random initial phase.
 
     \section{Simulation Results}
         In this section, the communication and sensing performance of the proposed OCDM-FMCW waveform is evaluated via computer simulations. 
-        Throughout the simulations, the environment is modeled using a 4-tap Rayleigh fading channel with a typical urban power delay profile, following 5G NR specifications \cite{3gpp_tr_38_901}. The CP length is set to $N_{CP} = N/4$, providing a guard interval that exceeds the maximum channel delay spread. For the OFDM baseline, a comb-type pilot pattern with a 12.5\% pilot ratio is employed for channel estimation. For sensing, the BS is equipped with an 8-element uniform linear array with half-wavelength inter-element spacing, enabling angle-of-arrival estimation via spatial FFT processing. All RMSE results are averaged over $M = 500$ Monte Carlo realizations.
+        Throughout the simulations, the environment is modeled using a 4-tap Rayleigh fading channel with a typical urban power delay profile, following 5G NR specifications \cite{3gpp_tr_38_901}. For sensing, the BS is equipped with an 8-element uniform linear array (ULA) with half-wavelength inter-element spacing.
         The simulation parameters are summarized in Table \ref{tab:sim_params}.
 
         \begin{table}[ht!]
@@ -249,8 +216,8 @@
                 \cmidrule{1-2} \cmidrule{4-6}
                 Carrier Frequency & 3.5 GHz && \multicolumn{2}{l}{CP Factor} & 1/4 \\
                 Bandwidth & 20 MHz && \multicolumn{2}{l}{Reference Sensing SNR} & 20 dB \\
-                Subcarriers/Chirps & 512 && \multicolumn{2}{l}{Sensing Array} & Uniform linear array (8 elements) \\
-                Pilot Ratio (OFDM) & 12.5\% && \multicolumn{2}{l}{} & \\
+                Subcarriers/Chirps & 512 && \multicolumn{2}{l}{Sensing Array} & ULA 8 elements \\
+                Pilot Ratio (OFDM) & Comb, 12.5\% && \multicolumn{2}{l}{} & \\
                 \midrule
                 \multicolumn{2}{c}{\textbf{Channel Path Profile}} && \multicolumn{3}{c}{\textbf{Radar Target Parameters}} \\
                 \cmidrule{1-2} \cmidrule{4-6}
@@ -269,32 +236,14 @@
 
         \subsection{Communication Performance}
             
-            % \subsubsection{Scenario 1: Static Frequency-Selective Channel}
-                % Fig. \ref{fig:static_ber} compares the BER performance of the proposed OCDM and the baseline OFDM waveforms in a time-invariant frequency-selective Rayleigh fading channel. 
-% 
-                % Simulation results demonstrate that the proposed waveform provides communication performance equivalent to the OFDM baseline in static environments. Specifically, both waveforms achieve a BER of $10^{-4}$ at an SNR of approximately 17 dB for QPSK, and a BER of $10^{-3}$ at 22 dB for 16-QAM. These findings confirm that OCDM sustains fundamental communication reliability without any performance degradation in the absence of mobility and sensing interference.
-            
             \subsubsection{Scenario 1: Echo Interference Impact}
-                %Fig. \ref{fig:echo_diversity} illustrates the BER performance under radar echo interference. The results show a clear transition from a noise-limited regime (0–15 dB) to an interference-limited regime ($>20$ dB), where the radar echo dominates thermal noise.
-
-                Unlike OFDM, which degrades to an error floor of approximately $1.5 \times 10^{-2}$ for QPSK, OCDM leverages multipath diversity to achieve a significantly lower floor of roughly $1.3 \times 10^{-3}$. This error floor mechanism is rooted in the equalization process. The receiver employs an MMSE equalizer with a weight matrix $\mathbf{W}_{\text{MMSE}}$ \cite{ocdm_reference_paper}. Since radar echo power scales proportionally with transmit power, the maximum achievable signal-to-interference ratio is fundamentally bounded. Furthermore, at high SNRs, the noise-related regularization term in $\mathbf{W}_{\text{MMSE}}$ vanishes, causing the equalizer to asymptotically converge to a zero-forcing (ZF) behavior. Consequently, it cannot fully suppress this proportional residual interference, yielding the observed error floors.
+                Fig. \ref{fig:echo_diversity} demonstrates that, under radar echo interference, OCDM achieves a substantially lower BER floor of approximately $1.3 \times 10^{-3}$ for QPSK, while OFDM saturates at roughly $1.5 \times 10^{-2}$. This advantage stems from OCDM's chirp-based structure spreading each symbol across the entire bandwidth, which enables effective exploitation of multipath diversity and mitigates the deep frequency-selective fades that severely degrade OFDM under echo interference.
             
             \subsubsection{Scenario 2: High-Mobility Performance}
-                %Fig. \ref{fig:mobility_ber} illustrates the BER performance as a function of user velocity in an echo-free doubly-selective channel. This scenario highlights the most significant performance differential between the two waveforms.
-
                 It is clearly observed from Fig. \ref{fig:mobility_ber} that, as mobility increases, OFDM experiences severe BER degradation for both QPSK and 16-QAM due to the Doppler-induced loss of subcarrier orthogonality. Conversely, OCDM exhibits enhanced robustness to high Doppler spreads by leveraging its chirp-based signal structure. Specifically, at a velocity of 300 km/h, OCDM QPSK maintains a BER of approximately $10^{-3}$, outperforming OFDM by nearly two orders of magnitude. While performance naturally degrades for both waveforms at extreme velocities up to 500 km/h, OCDM consistently demonstrates superior communication resilience across the evaluated mobility range.
 
             \begin{figure}[t!]
                 \centering
-
-                % \begin{subfigure}{\linewidth}
-                    % \centering
-                    % \includegraphics[width=3in]{Figures/scenario1.pdf}
-                    % \caption{BER performance of OFDM and the proposed OCDM-FMCW in a static frequency-selective Rayleigh fading channel.}
-                    % \label{fig:static_ber}
-                % \end{subfigure}
-
-                % \vspace{0.25cm}
 
                 \begin{subfigure}{\linewidth}
                     \centering
@@ -318,15 +267,15 @@
             \end{figure}
         
         \subsection{Sensing Performance}
-            Fig. \ref{fig:multi_waveform_sensing} compares the root mean square error (RMSE) of range, velocity, and angle estimates for OCDM-FMCW and OFDM across four targets at varying SNR levels. All targets share identical velocities and angles of arrival, differing only in range and radar cross-section as specified in Table \ref{tab:sim_params}.
+            Fig. \ref{fig:multi_waveform_sensing} compares the RMSE of range, velocity, and angle estimates for OCDM-FMCW and OFDM across four targets at varying SNR levels. All targets share identical velocities and angles of arrival, differing only in range and RCS as specified in Table \ref{tab:sim_params}.
 
             \vspace{0.15cm} 
             \subsubsection{Range Estimation}
-                In Fig. \ref{fig:range_rmse}, the range estimation profiles of proposed OCDM-FMCW and OFDM waveforms are compared. As shown in the figure, OFDM exhibits high range RMSE floors between 50 m -- 100 m regardless of SNR, confirming the severe range ambiguities predicted by its ambiguity function analysis. In contrast, OCDM-FMCW achieves sub-meter accuracy for all targets at SNR $> 0$ dB, with floors ranging from 0.2 m (Target 1) to 0.5 m (Target 4). The variation across targets reflects the range-dependent SNR degradation from radar path loss, yet even the weakest target (Target 3, $-20$ dBsm) achieves approximately 0.3 m accuracy.
+                In Fig. \ref{fig:range_rmse}, the range estimation profiles of OCDM-FMCW and OFDM are compared. OFDM exhibits high range RMSE floors between 50 m and 100 m regardless of SNR, confirming the severe range ambiguities predicted by its ambiguity function analysis. In contrast, OCDM-FMCW achieves sub-meter accuracy for all targets at SNR $> 0$ dB, with floors ranging from 0.2 m (Target 1) to 0.5 m (Target 4). The variation across targets reflects the range-dependent SNR degradation from radar path loss; even the weakest target (Target 3, $-20$ dBsm) achieves approximately 0.3 m accuracy.
             
             \vspace{0.15cm} 
             \subsubsection{Velocity Estimation}
-                Fig. \ref{fig:velocity_rmse} reveals that OFDM velocity estimates remain fundamentally ambiguous, with RMSE values between 20 m/s and 60 m/s across all SNR levels. This behavior stems from the ICI that corrupts Doppler processing in the slow-time dimension. OCDM-FMCW, leveraging its Doppler-resilient chirp structure, converges to floors of approximately 3 m/s -- 4 m/s for all targets. The consistent floor across targets with different RCS values indicates that velocity estimation accuracy is primarily limited by the number of coherent frames $N_f$ rather than target strength.
+                Fig. \ref{fig:velocity_rmse} reveals that OFDM velocity estimates remain fundamentally ambiguous, with RMSE values between 20 m/s and 60 m/s across all SNR levels. This behavior stems from the ICI corrupting Doppler processing in the slow-time dimension. OCDM-FMCW, leveraging its Doppler-resilient chirp structure, converges to floors of approximately 3 m/s -- 4 m/s for all targets. The consistent floor across targets with different RCS values indicates that velocity estimation accuracy is primarily limited by the number of coherent frames $N_f$ rather than target strength.
             
             \vspace{0.15cm} 
             \subsubsection{Angle Estimation}
@@ -362,13 +311,12 @@
                 \label{fig:multi_waveform_sensing}
             \end{figure}    
             
-            % \vspace{0.15cm} % Başlık öncesi boşluk eklendi
             \subsubsection{Ambiguity Function Analysis}
-                In Fig. \ref{fig:ambiguity_comparison}, the AFs of the conventional OFDM, OCDM, and the proposed hybrid OCDM-FMCW are presented. In Fig. \ref{fig:ofdm_ambiguity}, the failure of OFDM in multi-target scenarios is fundamentally explained by its AF. The OFDM AF shows significant sidelobes and periodic range-Doppler ambiguities. These high sidelobes create false peaks that mask weaker targets, making detection algorithms ineffective for simultaneous multi-target extraction.
-                
-                For pure OCDM-based sensing, the pilot allocation strategy is critical, as shown in Fig. \ref{fig:ocdm_block_and_comb_ambiguity}. Although the block-pilot pattern reduces range sidelobes compared to OFDM, it still exhibits significant range ambiguities. On the other hand, the comb-pilot pattern creates more severe problems. Because the IDFnT spreads the signal power across the entire time and frequency domains, allocating pilots at periodic intervals disrupts the continuous chirp structure. This periodic spacing creates spectral copies, which appear as high grating lobes in the range dimension. These grating lobes produce multiple false peaks, which explains the high range ambiguity in pure pilot-based OCDM sensing.
-                
-                The proposed waveform solves these issues, as shown in Fig. \ref{fig:ocdm_fmcw_ambiguity}. While it maintains a Doppler profile similar to the baseline methods, its critical advantage lies in the range dimension. By processing the continuous FMCW signal through the IDFnT operation, the proposed waveform achieves a near-ideal, thumbtack-shaped AF. This structure significantly suppresses range sidelobes and eliminates the grating lobes inherent to pilot-based approaches. These improvements in the range domain clearly explain the accurate multi-target detection results presented in the previous section.
+                In Fig. \ref{fig:ambiguity_comparison}, the ambiguity functions (AFs) of conventional OFDM, OCDM, and the proposed hybrid OCDM-FMCW are presented. In Fig. \ref{fig:ofdm_ambiguity}, the failure of OFDM in multi-target scenarios is fundamentally explained by its AF. The OFDM AF shows significant sidelobes and periodic range-Doppler ambiguities. These high sidelobes create false peaks that mask weaker targets, making detection algorithms ineffective for simultaneous multi-target extraction.
+
+                For pure OCDM-based sensing, the pilot allocation strategy is critical, as shown in Fig. \ref{fig:ocdm_block_and_comb_ambiguity}. Although the block-pilot pattern reduces range sidelobes compared to OFDM, it still exhibits significant range ambiguities. The comb-pilot pattern creates more severe problems. Since the IDFnT spreads the signal power across the entire time and frequency domains, allocating pilots at periodic intervals disrupts the continuous chirp structure. This periodic spacing creates spectral copies that appear as high grating lobes in the range dimension. These grating lobes produce multiple false peaks.
+
+                The proposed waveform solves these issues, as shown in Fig. \ref{fig:ocdm_fmcw_ambiguity}. While it maintains a Doppler profile similar to the baseline methods, its critical advantage lies in the range dimension. By processing the continuous FMCW signal through the IDFnT operation, the proposed waveform achieves a near-ideal, thumbtack-shaped AF. This structure significantly suppresses range sidelobes and eliminates the grating lobes inherent to pilot-based approaches.
 
                 \begin{figure}[t!]
                     \centering
@@ -396,43 +344,16 @@
                         \caption{Proposed OCDM-FMCW ambiguity function exhibiting a near-ideal thumbtack shape with suppressed sidelobes.}
                         \label{fig:ocdm_fmcw_ambiguity}
                     \end{subfigure}
-                
+                    
                     \caption{Ambiguity function comparison across different waveforms and pilot allocation strategies.}
                     \label{fig:ambiguity_comparison}
-                    % \vspace{-0.55cm}
                 \end{figure}
                 
+    % \section{Conclusion}
+        %  In this study, a novel hybrid OCDM-FMCW waveform has been proposed and evaluated for a monostatic ISAC setup to detect UAVs in high-mobility and radar-echo interference scenarios. Superior Doppler resilience has been demonstrated by the OCDM component, preventing the severe communication link failures experienced by OFDM at high velocities. Under radar echo interference, a significantly lower BER floor has been achieved by OCDM through the utilization of multipath diversity. Furthermore, the severe range ambiguities inherent to pure pilot-based sensing have been effectively resolved by the hybrid design. It has been demonstrated that a block-type frame structure is essential to minimize ISI and prevent the grating lobes associated with comb-type allocations. Consequently, the proposed waveform is established as a robust candidate for demanding ISAC applications. Detailed PAPR analysis and corresponding mitigation strategies are deferred to future work.
     \section{Conclusion}
-         In this study, we proposed and evaluated a novel hybrid OCDM-FMCW waveform for a monostatic ISAC setup targeting UAV detection in high-mobility and radar-echo interference scenarios. The OCDM component demonstrates superior Doppler resilience, preventing the severe communication link failures experienced by OFDM at high velocities. Under radar echo interference, OCDM achieves a significantly lower BER floor by exploiting multipath diversity. Furthermore, the hybrid design effectively resolves the severe range ambiguities inherent to pure pilot-based sensing. Our results show that a block-type frame structure is essential to minimize ISI and prevent the grating lobes associated with comb-type allocations. Consequently, the proposed waveform stands as a robust candidate for demanding ISAC applications. Detailed PAPR analysis and corresponding mitigation strategies are deferred to future work.
-        % In this study, a hybrid OCDM-FMCW waveform was proposed for monostatic ISAC UAV detection under high-mobility and radar-echo interference. Superior Doppler resilience was demonstrated by the OCDM component, preventing the severe high-velocity link failures typical of OFDM. Under radar interference, a significantly lower BER floor was achieved through multipath diversity. Furthermore, the hybrid design effectively resolved the severe range ambiguities of pure pilot-based sensing. A block-type frame structure also proved essential to minimize ISI and prevent comb-induced grating lobes. Consequently, the proposed waveform serves as a robust candidate for demanding ISAC applications, with PAPR mitigation deferred to future work.
-        % This study has investigated the application of Orthogonal Chirp Division Multiplexing (OCDM) combined with Frequency-Modulated Continuous Wave (FMCW) radar signals for Integrated Sensing and Communication (ISAC) systems in high-mobility defence applications. Through comprehensive analysis and simulation across three distinct scenarios, we have demonstrated both the limitations of conventional OFDM-based ISAC systems and the potential advantages of the proposed OCDM-FMCW alternative.
-% 
-        % Our key findings can be summarized as follows:
-        % \begin{enumerate}
-            % \item OFDM's Doppler sensitivity severely limits its utility in high-mobility ISAC scenarios. At velocities of 500 km/h, OFDM BER exceeds $10^{-1}$, rendering communication links essentially unusable.
-            % \item OCDM achieves comparable performance to OFDM in static scenarios while providing more than an order of magnitude improvement in high-mobility environments. At 500 km/h, OCDM maintains BER $< 10^{-2}$ for QPSK modulation.
-            % \item The proposed OCDM-FMCW waveform demonstrates improved sensing ambiguity characteristics compared to both OFDM and pure OCDM, enabling more reliable multi-target detection.
-            % \item Frame structure design is critical for OCDM-FMCW systems to minimize ISI while maintaining dual-functional operation.
-        % \end{enumerate}
-% 
-        % These preliminary results support the viability of OCDM-FMCW as a robust waveform for ISAC applications in challenging operational environments. %However, several important research directions remain to be explored:
-
-        % \textbf{Power Allocation Optimization:} The chirp power scaling factor $P_c$ in (\ref{eq:ocdm_fmcw}) represents a fundamental trade-off between communication and sensing performance. Adaptive algorithms that dynamically adjust $P_c$ based on channel conditions and application requirements deserve investigation.
-% 
-        % \textbf{Pilot Pattern Design:} Our results indicate that pilot allocation significantly affects both channel estimation quality and sensing ambiguity functions. Joint optimization of pilot patterns for dual functionality represents a promising research avenue.
-% 
-        % \textbf{MIMO Extensions:} The current work considers Single-Input Multiple-Output (SIMO) configuration for angle estimation. Extension to MIMO-OCDM-FMCW could provide additional spatial degrees of freedom for both communication and sensing.
-% 
-        % \textbf{Interference Mitigation:} Advanced signal processing techniques such as iterative cancellation \cite{iterative_cancellation_reference} or deep learning-based approaches \cite{about_jakes_model} could potentially mitigate the irreducible BER floor observed when echo delays exceed the CP.
-% 
-        % \textbf{Hardware Implementation:} Experimental validation on software-defined radio platforms would provide insights into practical implementation challenges and verify theoretical predictions.
-% 
-        % \textbf{Waveform Comparison:} Comprehensive comparison with other emerging ISAC waveforms such as Affine Frequency Division Multiplexing (AFDM) \cite{ofdm_drawbacks} and Orthogonal Time Frequency Space (OTFS) \cite{about_jakes_model} would contextualize OCDM-FMCW's relative merits.
-
-        % In conclusion, this work demonstrates that OCDM-FMCW represents a promising candidate for next-generation ISAC systems, particularly in high-mobility defence applications where conventional OFDM-based approaches face fundamental limitations. The combination of chirp-based modulation's Doppler robustness with FMCW's sensing efficiency offers a compelling pathway toward truly integrated wireless systems capable of simultaneous high-rate communication and accurate environmental sensing under challenging operational conditions.
-
-
-    % -------------------- References --------------------
+        This study proposed a hybrid OCDM-FMCW waveform for monostatic ISAC under high-mobility and radar-echo interference. The OCDM component delivers superior Doppler resilience, while multipath diversity yields a substantially lower BER floor under echo interference. The hybrid design further resolves the range ambiguities of pure pilot-based sensing, with the block-type frame structure preventing grating lobes inherent to comb-type allocations. The proposed waveform thus stands as a robust candidate for demanding ISAC applications, with detailed PAPR analysis and mitigation deferred to future work.
+               
     \bibliographystyle{IEEEtran}
     \bibliography{references} 
 
