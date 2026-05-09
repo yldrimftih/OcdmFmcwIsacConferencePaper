@@ -2,7 +2,7 @@
 \IEEEoverridecommandlockouts
 
 %--------------------- Version Information --------------------
-% Version: 1.8.0
+% Version: 1.9.0
 % Date: 2026-05-04
 %%-------------------------------------------------------------
 
@@ -13,7 +13,8 @@
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{booktabs}
-\usepackage{subcaption}
+\usepackage[font=footnotesize,labelfont=footnotesize]{caption}
+\usepackage[font=footnotesize,labelfont=footnotesize]{subcaption}
 \usepackage{booktabs}
 \usepackage{cite}
 \usepackage{amsmath,epstopdf}
@@ -89,21 +90,21 @@
         \end{figure*}  
  
         \subsection{Frame Structure Design}
-            We adopt a time-division multiplexing frame to prevent mutual interference between sensing and communication. The proposed transmitted hybrid frame is constructed by sequentially concatenating a Zadoff-Chu (ZC) synchronization preamble, the FMCW pilot block, and the OCDM payload block, where the FMCW pilot and OCDM payload are each appended with their own independent cyclic prefix (CP) acting as a guard interval against inter-symbol interference (ISI). The transmitted frame is expressed as:
+            We adopt a time-division multiplexing frame to prevent mutual interference between sensing and communication. The proposed transmitted hybrid frame is constructed by sequentially concatenating a Zadoff-Chu (ZC) synchronization preamble, the FMCW pilot block, and the OCDM payload block. To prevent inter-symbol interference (ISI) between these blocks, the FMCW pilot and OCDM payload are each appended with their own independent cyclic prefix (CP). The transmitted frame is expressed as:
             \begin{equation}
                 \mathbf{s} = [\mathbf{z}^T, \mathbf{t}_{FMCW}^T, \mathbf{t}_{Payload}^T]^T
             \end{equation}
-            where $\mathbf{z} \in \mathbb{C}^{N_z \times 1}$ is the ZC preamble, $\mathbf{t}_{FMCW} \in \mathbb{C}^{N_F \times 1}$ is the FMCW pilot with CP length $N_{CP}^{F}$, $\mathbf{t}_{Payload} \in \mathbb{C}^{N \times 1}$ is the OCDM payload with CP length $N_{CP}^{P}$, and $\mathbf{s} \in \mathbb{C}^{N_s \times 1}$ with $N_s = N_z + N_F + N + N_{CP}^{F} + N_{CP}^{P}$. The generation of $\mathbf{t}_{Payload}$ and $\mathbf{t}_{FMCW}$ via the inverse discrete Fresnel transform (IDFnT) is detailed in the following subsection.
+            where $\mathbf{z} \in \mathbb{C}^{N_z \times 1}$ is the ZC preamble. Let $N_F$ and $N$ denote the core sequence lengths of the FMCW and OCDM blocks, respectively. The CP-appended FMCW pilot and OCDM-modulated payload blocks are defined as $\mathbf{t}_{FMCW} \in \mathbb{C}^{(N_F + N_{CP}^{F}) \times 1}$ and $\mathbf{t}_{Payload} \in \mathbb{C}^{(N + N_{CP}^{P}) \times 1}$, where $N_{CP}^{F}$ and $N_{CP}^{P}$ are their respective CP lengths. The composite frame is given by $\mathbf{s} \in \mathbb{C}^{N_s \times 1}$, where the total length is $N_s = N_z + N_F + N_{CP}^{F} + N + N_{CP}^{P}$. The generation of the core sequences for $\mathbf{t}_{Payload}$ and $\mathbf{t}_{FMCW}$ via the inverse discrete Fresnel transform (IDFnT) is detailed in the following subsection.
 
         \subsection{Orthogonal Chirp Division Multiplexing}
-            OCDM employs orthogonal chirp basis functions generated via the IDFnT \cite{ocdm_reference_paper}. For a generic Fresnel-domain input vector $\mathbf{u} \in \mathbb{C}^{N \times 1}$, the IDFnT produces the time-domain output $\mathbf{x} \in \mathbb{C}^{N \times 1}$. For computational efficiency, the IDFnT is decomposed into an inverse fast Fourier transform (IFFT) flanked by quadratic phase rotations:
+            OCDM employs orthogonal chirp basis functions generated via the IDFnT \cite{ocdm_reference_paper}. For a generic \textit{m}-QAM mapped Fresnel-domain input vector $\mathbf{u} \in \mathbb{C}^{N \times 1}$, the IDFnT produces OCDM-modulated the time-domain output $\mathbf{x} \in \mathbb{C}^{N \times 1}$. For computational efficiency, the IDFnT is decomposed into an inverse fast Fourier transform (IFFT) flanked by quadratic phase rotations:
             \begin{equation}
                 \mathbf{x} = \boldsymbol{\Theta}_1^H \mathbf{F}_N^{-1} \boldsymbol{\Theta}_2^H \mathbf{u}
                 \label{eq:idfn_transform}
             \end{equation}
             where $\mathbf{F}_N^{-1} \in \mathbb{C}^{N \times N}$ is the IFFT matrix, $\boldsymbol{\Theta}_1, \boldsymbol{\Theta}_2 \in \mathbb{C}^{N \times N}$ are diagonal matrices containing the quadratic phase sequences, and $(\cdot)^H$ denotes the Hermitian transpose. Based on the parity of $N$, the $n$-th and $k$-th diagonal entries of these matrices, $\Theta_1(n)$ and $\Theta_2(k)$, are defined as:
             \begin{equation}
-                \Theta_1(n) = e^{-j\frac{\pi}{4}} \times 
+                \Theta_1(n,n) = e^{-j\frac{\pi}{4}} \times 
                 \begin{cases} 
                     e^{j\frac{\pi}{N}n^2}, & N \equiv 0 \pmod 2 \\
                     e^{j\frac{\pi}{4N}} e^{j\frac{\pi}{N}(n^2+n)}, & N \equiv 1 \pmod 2 
@@ -111,17 +112,17 @@
                 \label{eq:phase_sequences1}
             \end{equation}
             \begin{equation}
-                \Theta_2(k) = 
+                \Theta_2(k,k) = 
                 \begin{cases} 
                     e^{j\frac{\pi}{N}k^2}, & N \equiv 0 \pmod 2 \\
                     e^{j\frac{\pi}{N}(k^2-k)}, & N \equiv 1 \pmod 2 
                 \end{cases}
                 \label{eq:phase_sequences2}
             \end{equation}
-            where $k, n \in \{0, 1, \dots, N-1\}$ are the discrete subchirp and time indices, respectively. %For OCDM payload generation, the input is quadrature amplitude modulation (QAM) mapped data symbol vector, i.e., $\mathbf{u} = \mathbf{d}$, yielding $\mathbf{x} = \mathbf{t}_{Payload}$.
+            where $k, n \in \{0, 1, \dots, N-1\}$ are the discrete subchirp and time indices, respectively. Equation (\ref{eq:idfn_transform}) is used to generate OCDM-modulated $\mathbf{t}_{Payload}$ vector.
 
         \subsection{FMCW Generation within OCDM Framework}
-            The FMCW component $\mathbf{t}_{FMCW}$ is natively generated within the OCDM framework by applying the IDFnT in (\ref{eq:idfn_transform}) to a sparse Fresnel-domain pilot vector. Specifically, for an FMCW sequence length of $N_F$ samples, the input vector $\mathbf{u} \in \mathbb{C}^{N_F \times 1}$ has entries $P(k)$ that are zero everywhere except at a designated radar index $k_r$:
+            The FMCW component, $\mathbf{t}_{FMCW}$, is natively generated within the OCDM framework by applying the IDFnT in (\ref{eq:idfn_transform}) to a sparse Fresnel-domain pilot vector. Specifically, for an FMCW sequence length of $N_F$ samples, the input vector $\mathbf{u} \in \mathbb{C}^{N_F \times 1}$ has entries $P(k)$ that are zero everywhere except at a designated radar index $k_r$:
             \begin{equation}
                 P(k) = 
                 \begin{cases} 
@@ -155,16 +156,16 @@
             \begin{equation}
                 \hat{\mathbf{t}}_{\text{Payload}} = \mathbf{W}_{\text{MMSE}} \mathbf{F}_N \mathbf{r}_{\text{Payload}}
             \end{equation}
-            where $\mathbf{W}_{\text{MMSE}} \in \mathbb{C}^{N \times N}$ is the diagonal MMSE weight matrix constructed from $\hat{\mathbf{H}}$ and $\sigma_\text{w}^2$, and $\mathbf{F}_N \in \mathbb{C}^{N \times N}$ is the FFT matrix. The equalized sequence $\hat{\mathbf{t}}_{\text{Payload}}$ is then processed through the discrete Fresnel transform (DFnT) and IFFT blocks to recover the data symbols. The QAM symbol estimate $\hat{\mathbf{d}} \in \mathbb{C}^{N \times 1}$ is obtained as:
+            where $\mathbf{W}_{\text{MMSE}} \in \mathbb{C}^{N \times N}$ is the diagonal MMSE weight matrix constructed from $\hat{\mathbf{H}}$ and $\sigma_\text{w}^2$, and $\mathbf{F}_N \in \mathbb{C}^{N \times N}$ is the FFT matrix. The equalized sequence $\hat{\mathbf{t}}_{\text{Payload}}$ is then processed through the discrete Fresnel transform (DFnT) and IFFT blocks to recover the data symbols. The \textit{m}-QAM modulated symbol estimate $\hat{\mathbf{u}} \in \mathbb{C}^{N \times 1}$ is obtained as:
             \begin{equation}
-                \hat{\mathbf{d}} = \mathbf{F}_N^{-1} \boldsymbol{\Theta}_2 \mathbf{F}_N \boldsymbol{\Theta}_1 \hat{\mathbf{t}}_{\text{Payload}}
+                \hat{\mathbf{u}} = \mathbf{F}_N^{-1} \boldsymbol{\Theta}_2 \mathbf{F}_N \boldsymbol{\Theta}_1 \hat{\mathbf{t}}_{\text{Payload}}
             \end{equation}
-            Finally, $\hat{\mathbf{d}}$ undergoes parallel-to-serial (P/S) conversion and QAM demapping to reconstruct the bit stream.
+            Finally, $\hat{\mathbf{u}}$ undergoes parallel-to-serial (P/S) conversion and QAM demapping to reconstruct the bit stream.
 
         \subsection{Radar Sensing}
-            Aggregating the pilot-derived channel estimates across multiple frames and antennas yields the multidimensional channel tensor $\hat{\mathbf{H}} \in \mathbb{C}^{N \times N_f \times N_a}$, where $N$, $N_f$, and $N_a$ denote the number of subcarriers, frames, and antennas, respectively. The 3D radar power cube $\mathcal{P} \in \mathbb{C}^{N \times N_f \times N_a}$ is formulated via cascaded transformations:
+            Aggregating the pilot-derived channel estimates across multiple frames and antennas yields the multidimensional channel tensor $\hat{\mathbf{H}} \in \mathbb{C}^{N \times N_f \times N_a}$, where $N$, $N_f$, and $N_a$ denote the number of subcarriers, frames, and antennas, respectively. The 3D radar power cube $\boldsymbol{\mathcal{P}} \in \mathbb{C}^{N \times N_f \times N_a}$ is formulated via cascaded transformations:
             \begin{equation}
-                \mathcal{P} = \mathcal{F}_{\text{spatial}} \big\{ \mathcal{F}_{\text{slow}} \big\{ \mathcal{F}_{\text{fast}}^{-1} \{ \hat{\mathbf{H}} \} \big\} \big\}
+                \boldsymbol{\mathcal{P}} = \mathcal{F}_{\text{spatial}} \big\{ \mathcal{F}_{\text{slow}} \big\{ \mathcal{F}_{\text{fast}}^{-1} \{ \hat{\mathbf{H}} \} \big\} \big\}
             \end{equation}
             where $\mathcal{F}_{\text{fast}}^{-1}$ applies an $N$-point IFFT along the fast-time (subcarrier) dimension, while $\mathcal{F}_{\text{slow}}$ and $\mathcal{F}_{\text{spatial}}$ apply $N_f$-point and $N_a$-point FFTs along the slow-time (frame) and spatial (antenna) dimensions, respectively. For computational efficiency, instead of evaluating the full 3D tensor, a 2D range-Doppler map is initially generated via non-coherent spatial integration over the $N_a$ antennas. After a CFAR-based peak detection algorithm with sequential masking isolates discrete targets, $\mathcal{F}_{\text{spatial}}$ is applied exclusively at the identified range-Doppler bins. This efficient extraction yields the estimated target parameter set $\mathcal{X}(r, v, \theta)$ containing the range ($r$), velocity ($v$), and angle of arrival ($\theta$) for each detected target.
 
@@ -178,26 +179,26 @@
     \section{Channel Model}
         To evaluate the performance of the proposed waveform, we consider two distinct channel scenarios to isolate specific impairments: (A) a time-invariant multipath channel with radar target echoes, and (B) a time-varying multipath channel with mobility-induced Doppler shifts.
 
-        \subsection{Scenario 1: Echo Interference Analysis}
-            In this scenario, the proposed waveform is evaluated by introducing a sensing echo into a time-invariant frequency-selective Rayleigh fading channel. The echo is modeled as a delayed and attenuated reflection from targets \cite{beyond_6g}, yielding the $n$-th received sample:
-            \begin{equation}
-                r[n] = \sum_{\ell=0}^{L-1} \underbrace{\sqrt{p_\ell} h_\ell s[n-d_\ell]}_{\text{Comm.}} + \underbrace{\alpha e^{j\phi} s[n-D]}_{\text{Sensing Interference}} + w[n]
-                \label{eq:scenario2}
-            \end{equation}
-            where $p_\ell$, $h_\ell$, and $d_\ell$ denote the normalized power, Rayleigh fading gain, and discrete-time sample delay of the $\ell$-th multipath tap, $D = \frac{2RF_s}{c}$ is the round-trip delay in samples for target range $R$, $F_s$ is the sampling rate, and $c$ is the speed of light. The echo attenuation is $\alpha = 10^{A_{dB}/20}$, where $A_{dB}$ is the two-way radar path loss in decibels, encompassing the round-trip propagation attenuation and the target's radar cross-section (RCS). The reflection phase $\phi \sim \mathcal{U}[0,2\pi)$ is uniformly distributed.
+\subsection{Scenario 1: Echo Interference Analysis}
+    In this scenario, the proposed waveform is evaluated by introducing a sensing echo into a time-invariant frequency-selective channel. The echo is modeled as a delayed and attenuated reflection from targets \cite{beyond_6g}, yielding the $n$-th received sample:
+    \begin{equation}
+        r(n) = \sum_{\ell=0}^{L-1} \underbrace{\sqrt{p_\ell} h_\ell s(n-d_\ell)}_{\text{Comm.}} + \underbrace{\alpha e^{j\phi} s(n-D)}_{\text{Sensing Interference}} + w(n)
+        \label{eq:scenario2}
+    \end{equation}
+    where $p_\ell$, $h_\ell$, and $d_\ell$ denote the normalized power, complex path coefficient, and discrete-time sample delay of the $\ell$-th multipath tap obtained from the 3GPP urban power delay profile \cite{3gpp_tr_38_901}, $w(n)$ is the $n$-th AWGN sample with elements $w(n) \sim \mathcal{CN}(0,\sigma_w^2)$, $D = \frac{2RF_s}{c}$ is the round-trip delay in samples for target range $R$, $F_s$ is the sampling rate, and $c$ is the speed of light. The echo attenuation is $\alpha = 10^{A_{dB}/20}$, where $A_{dB}$ is the two-way radar path loss in decibels, encompassing the round-trip propagation attenuation and the target's radar cross-section (RCS). The reflection phase $\phi \sim \mathcal{U}[0,2\pi)$ is uniformly distributed.
 
-        \subsection{Scenario 2: High-Mobility Channel}
-            In this scenario, the proposed waveform is evaluated under high-mobility conditions. The environment is modeled by a doubly-selective Rayleigh fading channel without radar echoes. Due to mobility-induced Doppler spreads, the channel coefficients vary within each symbol duration. The $n$-th received sample is:
-            \begin{equation}
-                r[n] = \sum_{\ell=0}^{L-1} \sqrt{p_\ell} \tilde{h}_\ell[n] s[n-d_\ell] + w[n]
-                \label{eq:scenario3}
-            \end{equation}
-            where $\tilde{h}_\ell[n]$ is the time-varying channel coefficient for the $\ell$-th path. To capture Doppler effects at high velocities, $\tilde{h}_\ell[n]$ is generated using the well-established Jakes fading model \cite{about_jakes_model}:
-            \begin{equation}
-                \tilde{h}_\ell[n] = \frac{1}{\sqrt{N_s}} \sum_{k=1}^{N_s} e^{j(2\pi f_d \cos(\theta_k)nT_s + \phi_{k,\ell})}
-                \label{eq:jakes_model}
-            \end{equation}
-            where $N_s$ is the number of scatterers, $f_d = \frac{v f_c}{c}$ is the maximum Doppler shift for velocity $v$ and carrier frequency $f_c$, $T_s$ is the sampling period, $\theta_k = \frac{2\pi k}{4N_s}$ is the angle of arrival of the $k$-th scattering component, and $\phi_{k,\ell} \sim \mathcal{U}[-\pi,\pi)$ is the random initial phase.
+\subsection{Scenario 2: High-Mobility Channel}
+    In this scenario, the proposed waveform is evaluated under high-mobility conditions. The environment is modeled by a doubly-selective channel using the same path coefficients as in Scenario 1, with a Jakes process superimposed on each tap to capture mobility-induced Doppler. The $n$-th received sample is:
+    \begin{equation}
+        r(n) = \sum_{\ell=0}^{L-1} \sqrt{p_\ell}\, h_\ell\, \gamma_\ell(n)\, s(n-d_\ell) + w(n)
+        \label{eq:scenario3}
+    \end{equation}
+    where $\gamma_\ell(n)$ is the time-varying Jakes process modeling the Doppler-induced fluctuations on the $\ell$-th path \cite{about_jakes_model}:
+    \begin{equation}
+        \gamma_\ell(n) = \frac{1}{\sqrt{N_s}} \sum_{k=1}^{N_s} e^{j(2\pi f_d \cos(\theta_k)nT_s + \phi_{k,\ell})}
+        \label{eq:jakes_model}
+    \end{equation}
+    where $N_s$ is the number of scatterers, $f_d = \frac{v f_c}{c}$ is the maximum Doppler shift for velocity $v$ and carrier frequency $f_c$, $T_s$ is the sampling period, $\theta_k = \frac{2\pi k}{4N_s}$ is the angle of arrival of the $k$-th scattering component, and $\phi_{k,\ell} \sim \mathcal{U}[-\pi,\pi)$ is the random initial phase.
 
     \section{Simulation Results}
         In this section, the communication and sensing performance of the proposed OCDM-FMCW waveform is evaluated via computer simulations. 
@@ -352,7 +353,7 @@
     % \section{Conclusion}
         %  In this study, a novel hybrid OCDM-FMCW waveform has been proposed and evaluated for a monostatic ISAC setup to detect UAVs in high-mobility and radar-echo interference scenarios. Superior Doppler resilience has been demonstrated by the OCDM component, preventing the severe communication link failures experienced by OFDM at high velocities. Under radar echo interference, a significantly lower BER floor has been achieved by OCDM through the utilization of multipath diversity. Furthermore, the severe range ambiguities inherent to pure pilot-based sensing have been effectively resolved by the hybrid design. It has been demonstrated that a block-type frame structure is essential to minimize ISI and prevent the grating lobes associated with comb-type allocations. Consequently, the proposed waveform is established as a robust candidate for demanding ISAC applications. Detailed PAPR analysis and corresponding mitigation strategies are deferred to future work.
     \section{Conclusion}
-        This study proposed a hybrid OCDM-FMCW waveform for monostatic ISAC under high-mobility and radar-echo interference. The OCDM component delivers superior Doppler resilience, while multipath diversity yields a substantially lower BER floor under echo interference. The hybrid design further resolves the range ambiguities of pure pilot-based sensing, with the block-type frame structure preventing grating lobes inherent to comb-type allocations. The proposed waveform thus stands as a robust candidate for demanding ISAC applications, with detailed PAPR analysis and mitigation deferred to future work.
+        A hybrid OCDM-FMCW waveform was proposed for monostatic ISAC under high-mobility and radar-echo interference. Superior Doppler resilience is delivered by the OCDM component, while a substantially lower BER floor is achieved under echo interference through multipath diversity. The range ambiguities of pure pilot-based sensing are further resolved by the hybrid design, and the grating lobes inherent to comb-type allocations are prevented by the block-type frame structure. The proposed waveform is thus established as a robust candidate for demanding ISAC applications, with detailed PAPR analysis and mitigation deferred to future work.
                
     \bibliographystyle{IEEEtran}
     \bibliography{references} 
