@@ -3,656 +3,610 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OCDM-FMCW ISAC — Live Simulation</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<title>OCDM-FMCW vs OFDM — ISAC Simulation</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg:#050a12;--bg2:#0a1020;--bg3:#0f1630;
-  --green:#00ffa3;--blue:#00c8ff;--red:#ff5c5c;--yellow:#ffd644;--purple:#b388ff;--orange:#ff9f43;
-  --text:#d8e2f0;--dim:#4a5a78;--border:#152040;
-  --glow-g:rgba(0,255,163,.12);--glow-b:rgba(0,200,255,.12);--glow-r:rgba(255,92,92,.12);
+  --bg:#f4f2ee;--bg2:#ffffff;--bg3:#eae7e1;
+  --green:#059669;--blue:#2563eb;--red:#dc2626;--yellow:#d97706;--purple:#7c3aed;--teal:#0d9488;
+  --text:#1e293b;--dim:#64748b;--border:#d1cdc4;
+  --shadow:0 1px 4px rgba(0,0,0,.08);
+  --ocdm:#7c3aed;--ofdm:#6b7280;
 }
-body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow:hidden;height:100vh;width:100vw}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden;height:100vh;width:100vw}
 
-/* === LAYOUT === */
-.app{display:grid;grid-template-columns:1fr 230px;grid-template-rows:48px 1fr 170px;height:100vh;width:100vw;gap:0}
-.topbar{grid-column:1/-1;display:flex;align-items:center;padding:0 20px;background:var(--bg2);border-bottom:1px solid var(--border);gap:16px;z-index:10}
-.topbar h1{font-size:.95rem;font-weight:700;letter-spacing:-.3px}
-.topbar h1 span{color:var(--green)}
-.topbar .sep{width:1px;height:20px;background:var(--border)}
-.topbar .status{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--dim);font-family:'JetBrains Mono',monospace}
-.topbar .dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.app{display:grid;grid-template-columns:1fr 300px;grid-template-rows:52px 1fr 200px;height:100vh;gap:0}
+.topbar{grid-column:1/-1;display:flex;align-items:center;padding:0 24px;background:var(--bg2);border-bottom:1px solid var(--border);gap:16px;z-index:10}
+.topbar h1{font-size:1.05rem;font-weight:800;letter-spacing:-.3px}
+.topbar h1 .ocdm{color:var(--ocdm)}.topbar h1 .ofdm{color:var(--ofdm)}
+.topbar .sep{width:1px;height:22px;background:var(--border)}
+.topbar .status{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--dim);font-family:'IBM Plex Mono',monospace}
+.topbar .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 .topbar .controls{margin-left:auto;display:flex;gap:8px}
-.topbar button{padding:5px 14px;border-radius:5px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.78rem;cursor:pointer;transition:.2s}
-.topbar button:hover{border-color:var(--green);color:var(--green)}
-.topbar button.active{background:rgba(0,255,163,.08);border-color:var(--green);color:var(--green)}
+.topbar button{padding:6px 16px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:.2s;box-shadow:var(--shadow)}
+.topbar button:hover{border-color:var(--blue);color:var(--blue)}
+.topbar button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.topbar button.ocdm-active{background:var(--ocdm);color:#fff;border-color:var(--ocdm)}
+.topbar button.ofdm-active{background:var(--ofdm);color:#fff;border-color:var(--ofdm)}
 
-/* === MAIN CANVAS === */
 .main-view{position:relative;overflow:hidden;background:var(--bg)}
 .main-view canvas{display:block;width:100%;height:100%}
 
-/* === SIDEBAR === */
 .sidebar{background:var(--bg2);border-left:1px solid var(--border);overflow-y:auto;padding:0}
-.sidebar::-webkit-scrollbar{width:4px}
-.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.sidebar::-webkit-scrollbar{width:5px}.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
 
 .panel{border-bottom:1px solid var(--border);padding:14px 16px}
-.panel-title{font-family:'JetBrains Mono',monospace;font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim);margin-bottom:10px;display:flex;align-items:center;gap:6px}
-.panel-title .indicator{width:6px;height:6px;border-radius:50%}
+.panel-title{font-family:'IBM Plex Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim);margin-bottom:10px;display:flex;align-items:center;gap:6px;font-weight:600}
+.panel-title .dot{width:7px;height:7px;border-radius:50%}
 
-.target-list{display:flex;flex-direction:column;gap:6px}
-.target-item{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;padding:8px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--border);font-size:.78rem;transition:.2s}
-.target-item:hover{border-color:var(--green)}
-.target-item .id{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.72rem;text-align:center;padding-top:2px}
-.target-item .meta{display:flex;flex-wrap:wrap;gap:4px 10px}
-.target-item .val{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--blue)}
-.target-item .lbl{font-size:.65rem;color:var(--dim)}
+.target-item{padding:8px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--border);font-size:.82rem;margin-bottom:6px;display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.target-item .id{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:.78rem;text-align:center;padding-top:2px}
+.target-item .meta{display:flex;flex-wrap:wrap;gap:3px 10px}
+.target-item .val{font-family:'IBM Plex Mono',monospace;font-size:.74rem;color:var(--blue);font-weight:500}
+.target-item .lbl{font-size:.68rem;color:var(--dim)}
 
-.ue-card{padding:8px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--border);font-size:.78rem}
-.ue-card .meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}
-.ue-card .val{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--green)}
-.ue-card .lbl{font-size:.65rem;color:var(--dim)}
+.ue-card{padding:10px;border-radius:6px;background:var(--bg);border:1px solid var(--border);font-size:.82rem}
+.ue-card .meta{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:4px}
+.ue-card .val{font-family:'IBM Plex Mono',monospace;font-size:.74rem;color:var(--green);font-weight:500}
 
 .metric-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.metric-box{padding:8px;border-radius:6px;background:var(--bg);border:1px solid var(--border);text-align:center}
-.metric-box .value{font-family:'JetBrains Mono',monospace;font-size:1.05rem;font-weight:700}
-.metric-box .label{font-size:.62rem;color:var(--dim);margin-top:2px}
+.metric-box{padding:10px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--border);text-align:center}
+.metric-box .value{font-family:'IBM Plex Mono',monospace;font-size:1.15rem;font-weight:700}
+.metric-box .label{font-size:.65rem;color:var(--dim);margin-top:2px}
 
-/* === BOTTOM STRIP === */
-.bottom{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--bg2);border-top:1px solid var(--border);gap:0}
+.bottom{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;background:var(--bg2);border-top:1px solid var(--border);gap:0}
 .scope{position:relative;overflow:hidden;border-right:1px solid var(--border)}
 .scope:last-child{border-right:none}
 .scope canvas{display:block;width:100%;height:100%}
-.scope .scope-label{position:absolute;top:8px;left:10px;font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:1px;pointer-events:none}
-.scope .scope-value{position:absolute;top:8px;right:10px;font-family:'JetBrains Mono',monospace;font-size:.68rem;pointer-events:none}
+.scope .scope-label{position:absolute;top:8px;left:10px;font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--text);font-weight:600;pointer-events:none}
+.scope .scope-sub{position:absolute;top:22px;left:10px;font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--dim);pointer-events:none}
 
-/* === LEGEND OVERLAY === */
-.legend{position:absolute;bottom:12px;left:12px;display:flex;gap:14px;pointer-events:none}
-.legend-item{display:flex;align-items:center;gap:5px;font-size:.7rem;color:var(--dim);font-family:'JetBrains Mono',monospace}
-.legend-item .sw{width:10px;height:10px;border-radius:2px}
+.legend{position:absolute;bottom:10px;left:12px;display:flex;gap:16px;pointer-events:none}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:.75rem;color:var(--dim);font-family:'IBM Plex Mono',monospace;font-weight:500}
+.legend-item .sw{width:10px;height:10px;border-radius:3px}
 
-/* Scrollbar for the whole page */
-::-webkit-scrollbar{width:5px}
-::-webkit-scrollbar-track{background:var(--bg)}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+/* waveform indicator */
+.wf-badge{font-family:'IBM Plex Mono',monospace;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:4px}
+.wf-badge.ocdm{background:#f3f0ff;color:var(--ocdm);border:1px solid #ddd6fe}
+.wf-badge.ofdm{background:#f1f5f9;color:var(--ofdm);border:1px solid #e2e8f0}
 </style>
 </head>
 <body>
 <div class="app">
-  <!-- TOP BAR -->
   <div class="topbar">
-    <h1>OCDM-FMCW <span>ISAC</span></h1>
+    <h1><span class="ocdm">OCDM-FMCW</span> vs <span class="ofdm">OFDM</span> ISAC</h1>
     <div class="sep"></div>
-    <div class="status"><div class="dot"></div><span id="simStatus">LIVE — Frame <span id="frameCount">0</span></span></div>
+    <div class="status"><div class="dot"></div><span>LIVE — Frame <span id="frameCount">0</span></span></div>
     <div class="sep"></div>
-    <div class="status" style="color:var(--text)">
-      <span>UAVs: <strong id="uavCountLabel">4</strong></span>
-    </div>
+    <span class="wf-badge ocdm" id="wfBadge">OCDM-FMCW</span>
     <div class="controls">
+      <button id="btnOCDM" class="ocdm-active">OCDM-FMCW</button>
+      <button id="btnOFDM">OFDM</button>
+      <div class="sep"></div>
       <button id="btnAddUAV">+ UAV</button>
       <button id="btnRemUAV">− UAV</button>
-      <button id="btnPause">⏸ Pause</button>
-      <button id="btnReset">↻ Reset</button>
+      <span style="font-family:'IBM Plex Mono';font-size:.8rem;color:var(--dim)">UAVs: <strong id="uavCountLabel">4</strong></span>
+      <div class="sep"></div>
+      <button id="btnPause">⏸</button>
+      <button id="btnReset">↻</button>
     </div>
   </div>
 
-  <!-- MAIN CANVAS -->
   <div class="main-view">
     <canvas id="mainCanvas"></canvas>
     <div class="legend">
       <div class="legend-item"><div class="sw" style="background:var(--green)"></div>Comm Link</div>
       <div class="legend-item"><div class="sw" style="background:var(--red)"></div>Radar Echo</div>
       <div class="legend-item"><div class="sw" style="background:var(--blue)"></div>Sensing Beam</div>
-      <div class="legend-item"><div class="sw" style="background:var(--yellow)"></div>UAV</div>
+      <div class="legend-item"><div class="sw" style="background:var(--yellow)"></div>UAV Target</div>
     </div>
   </div>
 
-  <!-- SIDEBAR -->
   <div class="sidebar">
-    <div class="panel">
-      <div class="panel-title"><div class="indicator" style="background:var(--red)"></div>Detected Targets</div>
-      <div class="target-list" id="targetList"></div>
-    </div>
-    <div class="panel">
-      <div class="panel-title"><div class="indicator" style="background:var(--green)"></div>UE Communication</div>
-      <div class="ue-card" id="ueCard"></div>
-    </div>
-    <div class="panel">
-      <div class="panel-title"><div class="indicator" style="background:var(--blue)"></div>System Metrics</div>
-      <div class="metric-row" id="metricsRow"></div>
-    </div>
-    <div class="panel">
-      <div class="panel-title"><div class="indicator" style="background:var(--purple)"></div>Waveform Config</div>
-      <div style="font-size:.78rem;color:var(--dim);line-height:1.6" id="configPanel"></div>
-    </div>
+    <div class="panel"><div class="panel-title"><div class="dot" style="background:var(--red)"></div>Detected Targets</div><div id="targetList"></div></div>
+    <div class="panel"><div class="panel-title"><div class="dot" style="background:var(--green)"></div>UE Communication</div><div class="ue-card" id="ueCard"></div></div>
+    <div class="panel"><div class="panel-title"><div class="dot" style="background:var(--blue)"></div>System Metrics</div><div class="metric-row" id="metricsRow"></div></div>
+    <div class="panel"><div class="panel-title"><div class="dot" style="background:var(--purple)"></div>Waveform Config</div><div id="configPanel" style="font-size:.82rem;color:var(--dim);line-height:1.7"></div></div>
   </div>
 
-  <!-- BOTTOM SCOPES -->
   <div class="bottom">
-    <div class="scope">
-      <canvas id="scopeWave"></canvas>
-      <div class="scope-label">TX Waveform — OCDM-FMCW</div>
-      <div class="scope-value" style="color:var(--green)" id="scopeWaveVal">20 MHz BW</div>
-    </div>
-    <div class="scope">
-      <canvas id="scopeRD"></canvas>
+    <div class="scope"><canvas id="scopeWave"></canvas>
+      <div class="scope-label" id="scopeWaveLabel">TX Waveform</div>
+      <div class="scope-sub" id="scopeWaveSub">OCDM-FMCW · 20 MHz</div></div>
+    <div class="scope"><canvas id="scopeAF"></canvas>
+      <div class="scope-label">Ambiguity Function</div>
+      <div class="scope-sub" id="scopeAFSub">Range cut — thumbtack profile</div></div>
+    <div class="scope"><canvas id="scopeRD"></canvas>
       <div class="scope-label">Range-Doppler Map</div>
-      <div class="scope-value" style="color:var(--red)" id="scopeRDVal">4 targets</div>
-    </div>
-    <div class="scope">
-      <canvas id="scopeConst"></canvas>
-      <div class="scope-label">Constellation — Comm Rx</div>
-      <div class="scope-value" style="color:var(--blue)" id="scopeConstVal">16-QAM</div>
-    </div>
+      <div class="scope-sub" id="scopeRDSub">4 targets detected</div></div>
+    <div class="scope"><canvas id="scopeRMSE"></canvas>
+      <div class="scope-label">Sensing RMSE vs SNR</div>
+      <div class="scope-sub" id="scopeRMSESub">Range estimation (m)</div></div>
   </div>
 </div>
 
 <script>
 // ============================================================
-//  SIMULATION ENGINE
+//  CONFIG
 // ============================================================
-const C = 3e8, FC = 3.5e9, BW = 20e6, N = 512, LAMBDA = C/FC;
-const RANGE_RES = C/(2*BW); // 7.5 m
-let paused = false, frameNum = 0;
+const C=3e8, FC=3.5e9, BW=20e6, N_SC=512, LAMBDA=C/FC;
+const RANGE_RES=C/(2*BW); // 7.5 m
+let paused=false, frameNum=0;
+let waveform='ocdm'; // 'ocdm' | 'ofdm'
 
-// --- UAV targets ---
-class UAV {
-  constructor(id) {
-    this.id = id;
-    this.range = 40 + Math.random() * 280;   // 40-320 m
-    this.angle = (Math.random() - 0.5) * 120; // -60 to +60 deg
-    this.speed = 20 + Math.random() * 80;     // 20-100 m/s
-    this.altitude = 30 + Math.random() * 120;
-    this.rcs = -20 + Math.random() * 15;      // dBsm
-    this.orbitRadius = this.range;
-    this.orbitAngle = (this.angle * Math.PI / 180);
-    this.orbitSpeed = this.speed / this.orbitRadius;
-    this.color = ['#ffd644','#ff9f43','#ff6b81','#a29bfe','#fd79a8','#55efc4'][id % 6];
-    this.trail = [];
-    this.detected = false;
-    this.estRange = this.range;
-    this.estVel = this.speed;
-    this.estAngle = this.angle;
+// ============================================================
+//  UAV CLASS — FIXED: stay in upper hemisphere (0-180°)
+// ============================================================
+class UAV{
+  constructor(id){
+    this.id=id;
+    // Place UAVs in upper hemisphere: angle 10°-170° from horizontal
+    this.baseAngle = 20 + (id/(4))*140; // spread across 20°-160°
+    if(id>=4) this.baseAngle = 15 + Math.random()*150;
+    this.range = 50 + Math.random()*200; // 50-250 m
+    this.speed = 15 + Math.random()*60;
+    this.altitude = 30 + Math.random()*80;
+    this.rcs = -18 + Math.random()*12;
+    this.angleRad = this.baseAngle * Math.PI/180;
+    this.orbitSpeed = (0.3+Math.random()*0.4) * (Math.random()>.5?1:-1);
+    this.color = ['#d97706','#ea580c','#dc2626','#7c3aed','#0d9488','#2563eb','#db2777','#059669'][id%8];
+    this.trail=[];
+    this.detected=false;
+    this.estRange=this.range; this.estVel=this.speed; this.estAngle=this.baseAngle;
   }
-  update(dt) {
-    this.orbitAngle += this.orbitSpeed * dt * (0.7 + 0.3 * Math.sin(frameNum * 0.002 + this.id));
-    this.orbitRadius += Math.sin(frameNum * 0.005 + this.id * 2) * 0.3;
-    this.orbitRadius = Math.max(30, Math.min(350, this.orbitRadius));
-    this.range = this.orbitRadius;
-    this.angle = (this.orbitAngle * 180 / Math.PI) % 360;
-    if (this.angle > 180) this.angle -= 360;
-    if (this.angle < -180) this.angle += 360;
-    this.speed = Math.abs(this.orbitSpeed * this.orbitRadius) + Math.sin(frameNum*0.01+this.id)*5;
-    this.altitude = 50 + 40*Math.sin(frameNum*0.003 + this.id*1.5);
-    // Estimated with noise
-    const snrFactor = Math.max(0.1, 1 - this.range/400);
-    this.estRange = this.range + (Math.random()-0.5) * 2 / snrFactor;
-    this.estVel = this.speed + (Math.random()-0.5) * 3 / snrFactor;
-    this.estAngle = this.angle + (Math.random()-0.5) * 2 / snrFactor;
-    this.detected = this.range < 350 && Math.abs(this.angle) < 65;
+  update(dt){
+    // Orbit: angle oscillates within upper hemisphere
+    this.angleRad += this.orbitSpeed*dt*0.015;
+    // Keep in upper hemisphere (5° to 175°)
+    const deg = this.angleRad*180/Math.PI;
+    if(deg<5||deg>175) this.orbitSpeed*=-1;
+    this.angleRad = Math.max(5*Math.PI/180, Math.min(175*Math.PI/180, this.angleRad));
+
+    // Range oscillates
+    this.range += Math.sin(frameNum*0.004+this.id*1.7)*0.4;
+    this.range = Math.max(35, Math.min(300, this.range));
+    this.speed = Math.abs(this.orbitSpeed*this.range*0.5) + 10 + Math.sin(frameNum*0.008+this.id)*5;
+    this.altitude = 40 + 30*Math.sin(frameNum*0.003+this.id*1.2);
+
+    // Detection: within 300m and in upper hemisphere (always true by construction)
+    this.detected = this.range<310;
+
+    // Estimated values with SNR-dependent noise
+    const snrFactor = Math.max(0.15, 1-this.range/350);
+    // OFDM has worse estimation due to ICI
+    const noiseMult = waveform==='ofdm' ? 3.5 : 1;
+    this.estRange = this.range + (Math.random()-.5)*2*noiseMult/snrFactor;
+    this.estVel = this.speed + (Math.random()-.5)*3*noiseMult/snrFactor;
+    this.estAngle = (this.angleRad*180/Math.PI) + (Math.random()-.5)*2*noiseMult/snrFactor;
   }
-  getXY(cx, cy, scale) {
-    const rad = this.orbitAngle;
+  getXY(cx,cy,scale){
+    // Upper hemisphere: angle 0°=right, 90°=up, 180°=left
     return {
-      x: cx + Math.cos(rad) * this.range * scale,
-      y: cy - Math.sin(rad) * this.range * scale * 0.55 - this.altitude * 0.15
+      x: cx + Math.cos(this.angleRad)*this.range*scale,
+      y: cy - Math.sin(this.angleRad)*this.range*scale*0.65 - this.altitude*0.12
     };
   }
 }
 
-// --- UE (communication user) ---
-const ue = {
-  angle: -25, range: 120, snr: 22, ber: 1.2e-4, throughput: 38.4,
-  modulation: '16-QAM', update() {
-    this.angle += Math.sin(frameNum * 0.002) * 0.05;
-    this.range += Math.cos(frameNum * 0.001) * 0.02;
-    this.snr = 20 + Math.sin(frameNum * 0.008) * 4 + (Math.random()-0.5)*0.5;
-    this.ber = Math.pow(10, -3.5 - this.snr/15 + (Math.random()-0.5)*0.3);
-    this.throughput = 35 + this.snr * 0.4 + (Math.random()-0.5)*2;
+// UE
+const ue={
+  angle:-15, range:100, snr:22, ber:1.2e-4, throughput:38.4, modulation:'16-QAM',
+  update(){
+    this.angle+= Math.sin(frameNum*0.002)*0.03;
+    this.snr= 20+Math.sin(frameNum*0.006)*3+(Math.random()-.5)*.4;
+    this.ber= Math.pow(10,-3.5-this.snr/15+(Math.random()-.5)*.2);
+    this.throughput= 35+this.snr*0.4+(Math.random()-.5)*1.5;
   },
-  getXY(cx, cy, scale) {
-    const rad = this.angle * Math.PI / 180;
-    return {
-      x: cx + Math.cos(rad) * this.range * scale,
-      y: cy - Math.sin(rad) * this.range * scale * 0.2
-    };
+  getXY(cx,cy,scale){
+    const rad=this.angle*Math.PI/180;
+    return{x:cx+Math.cos(rad)*this.range*scale, y:cy-Math.sin(rad)*this.range*scale*0.2};
   }
 };
 
-let uavs = [];
-function initUAVs(count) {
-  uavs = [];
-  for (let i = 0; i < count; i++) uavs.push(new UAV(i));
-}
+let uavs=[];
+function initUAVs(n){uavs=[];for(let i=0;i<n;i++)uavs.push(new UAV(i));}
 initUAVs(4);
 
-// --- Canvas setup ---
-function setupCanvas(canvas) {
-  const par = canvas.parentElement;
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = par.clientWidth * dpr;
-  canvas.height = par.clientHeight * dpr;
-  canvas.style.width = par.clientWidth + 'px';
-  canvas.style.height = par.clientHeight + 'px';
-  const ctx = canvas.getContext('2d');
-  ctx.scale(dpr, dpr);
-  return { ctx, w: par.clientWidth, h: par.clientHeight };
-}
+function setup(c){const p=c.parentElement,d=devicePixelRatio||1;c.width=p.clientWidth*d;c.height=p.clientHeight*d;c.style.width=p.clientWidth+'px';c.style.height=p.clientHeight+'px';const x=c.getContext('2d');x.scale(d,d);return{x,w:p.clientWidth,h:p.clientHeight};}
 
-// === MAIN SCENE ===
-function drawMain() {
-  const canvas = document.getElementById('mainCanvas');
-  const { ctx, w, h } = setupCanvas(canvas);
-  const cx = w * 0.42, cy = h * 0.82;
-  const scale = Math.min(w, h) / 500;
+// ============================================================
+//  MAIN SCENE — LIGHT THEME, BIGGER
+// ============================================================
+function drawMain(){
+  const c=document.getElementById('mainCanvas');
+  const{x:ctx,w,h}=setup(c);
+  const cx=w*0.45, cy=h*0.88;
+  const scale=Math.min(w,h)/380;
 
-  // Background gradient
-  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w,h));
-  grad.addColorStop(0, '#0a1225');
-  grad.addColorStop(1, '#050a12');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
+  // Light background
+  ctx.fillStyle='#f8f6f2';ctx.fillRect(0,0,w,h);
 
-  // Grid circles (range rings)
-  for (let r = 1; r <= 4; r++) {
-    const radius = r * 80 * scale;
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, -Math.PI, 0);
-    ctx.strokeStyle = `rgba(0,200,255,${0.04 + r*0.01})`;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    // range label
-    ctx.fillStyle = 'rgba(0,200,255,0.2)';
-    ctx.font = `${10}px JetBrains Mono`;
-    ctx.fillText(`${r*80}m`, cx + radius + 4, cy - 4);
+  // Title
+  ctx.fillStyle=waveform==='ocdm'?'#7c3aed':'#6b7280';
+  ctx.font='bold 13px IBM Plex Mono';
+  ctx.fillText(waveform==='ocdm'?'OCDM-FMCW ISAC — Monostatic Radar + Communication':'OFDM ISAC — Monostatic Radar + Communication (ICI degraded)',12,22);
+
+  // Range rings — bigger, labeled
+  for(let r=1;r<=4;r++){
+    const radius=r*60*scale;
+    ctx.beginPath();ctx.arc(cx,cy,radius,-Math.PI,0);
+    ctx.strokeStyle=`rgba(37,99,235,${.08+r*.02})`;ctx.lineWidth=1.2;ctx.stroke();
+    ctx.fillStyle='rgba(37,99,235,.35)';ctx.font='bold 11px IBM Plex Mono';
+    ctx.fillText(r*60+'m',cx+radius+5,cy-4);
   }
 
-  // Angular grid
-  for (let a = -60; a <= 60; a += 15) {
-    const rad = a * Math.PI / 180;
-    const len = 340 * scale;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + Math.cos(-Math.PI/2 + rad) * len, cy + Math.sin(-Math.PI/2 + rad) * len);
-    ctx.strokeStyle = 'rgba(0,200,255,0.03)';
-    ctx.stroke();
+  // Angular grid — every 30° with degree labels
+  for(let a=0;a<=180;a+=30){
+    const rad=a*Math.PI/180;
+    const len=260*scale;
+    ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(rad)*len,cy-Math.sin(rad)*len*0.65);
+    ctx.strokeStyle='rgba(37,99,235,.06)';ctx.lineWidth=1;ctx.stroke();
+    if(a>0&&a<180){
+      ctx.fillStyle='rgba(37,99,235,.25)';ctx.font='10px IBM Plex Mono';
+      ctx.fillText(a+'°',cx+Math.cos(rad)*(len+12),cy-Math.sin(rad)*(len+12)*0.65);
+    }
   }
 
   // Ground line
-  ctx.beginPath();
-  ctx.moveTo(0, cy + 2);
-  ctx.lineTo(w, cy + 2);
-  ctx.strokeStyle = 'rgba(0,255,163,0.1)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,cy+1);ctx.lineTo(w,cy+1);
+  ctx.strokeStyle='rgba(37,99,235,.12)';ctx.lineWidth=1.5;ctx.stroke();
 
-  // === BS Tower ===
-  const bsX = cx, bsY = cy;
-  // Tower body
-  ctx.fillStyle = '#1a2540';
-  ctx.fillRect(bsX - 4, bsY - 50, 8, 50);
-  ctx.fillStyle = '#2a3a5e';
-  ctx.fillRect(bsX - 10, bsY - 55, 20, 8);
-  // Antenna array (ULA)
-  for (let i = 0; i < 8; i++) {
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(0,255,163,0.8)' : 'rgba(0,200,255,0.8)';
-    ctx.fillRect(bsX - 9 + i * 2.5, bsY - 58, 2, 4);
-  }
+  // === BS Tower (bigger) ===
+  ctx.fillStyle='#c7d2e0';ctx.fillRect(cx-6,cy-60,12,60);
+  ctx.fillStyle='#94a3b8';ctx.fillRect(cx-14,cy-66,28,9);
+  for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#2563eb':'#059669';ctx.fillRect(cx-12+i*3.5,cy-70,3,6);}
   // Glow
-  const bsGlow = ctx.createRadialGradient(bsX, bsY - 55, 0, bsX, bsY - 55, 30);
-  bsGlow.addColorStop(0, 'rgba(0,255,163,0.15)');
-  bsGlow.addColorStop(1, 'transparent');
-  ctx.fillStyle = bsGlow;
-  ctx.fillRect(bsX - 30, bsY - 85, 60, 60);
-  // Label
-  ctx.fillStyle = 'rgba(0,255,163,0.7)';
-  ctx.font = 'bold 10px JetBrains Mono';
-  ctx.textAlign = 'center';
-  ctx.fillText('BS', bsX, bsY + 14);
-  ctx.textAlign = 'left';
+  const glow=ctx.createRadialGradient(cx,cy-65,0,cx,cy-65,40);
+  glow.addColorStop(0,'rgba(37,99,235,.1)');glow.addColorStop(1,'transparent');
+  ctx.fillStyle=glow;ctx.fillRect(cx-40,cy-105,80,80);
+  ctx.fillStyle='#2563eb';ctx.font='bold 12px IBM Plex Mono';ctx.textAlign='center';
+  ctx.fillText('BS (Alice)',cx,cy+16);ctx.textAlign='left';
 
-  // === SENSING BEAMS to UAVs ===
-  const time = frameNum * 0.02;
-  uavs.forEach((uav, i) => {
-    if (!uav.detected) return;
-    const pos = uav.getXY(cx, cy, scale);
+  const time=frameNum*0.018;
 
-    // Radar beam (pulsing)
-    const beamAlpha = 0.06 + 0.04 * Math.sin(time * 3 + i * 1.7);
-    ctx.beginPath();
-    ctx.moveTo(bsX, bsY - 55);
-    ctx.lineTo(pos.x, pos.y);
-    ctx.strokeStyle = `rgba(0,200,255,${beamAlpha})`;
-    ctx.lineWidth = 12;
-    ctx.stroke();
+  // === SENSING BEAMS ===
+  uavs.forEach((uav,i)=>{
+    if(!uav.detected)return;
+    const pos=uav.getXY(cx,cy,scale);
 
-    // Thinner echo return
-    const echoPhase = ((time * 5 + i * 2) % 1);
-    const ex = bsX + (pos.x - bsX) * echoPhase;
-    const ey = (bsY - 55) + (pos.y - (bsY - 55)) * echoPhase;
-    ctx.beginPath();
-    ctx.arc(ex, ey, 3, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,92,92,${0.8 - echoPhase * 0.7})`;
-    ctx.fill();
+    // Radar beam
+    const beamA=.08+.04*Math.sin(time*3+i*1.7);
+    ctx.beginPath();ctx.moveTo(cx,cy-65);ctx.lineTo(pos.x,pos.y);
+    ctx.strokeStyle=`rgba(37,99,235,${beamA})`;ctx.lineWidth=14;ctx.stroke();
 
-    // Thin center line
-    ctx.beginPath();
-    ctx.moveTo(bsX, bsY - 55);
-    ctx.lineTo(pos.x, pos.y);
-    ctx.strokeStyle = `rgba(0,200,255,${0.15 + 0.1*Math.sin(time*4+i)})`;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 6]);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    // Center dashed line
+    ctx.beginPath();ctx.moveTo(cx,cy-65);ctx.lineTo(pos.x,pos.y);
+    ctx.strokeStyle=`rgba(37,99,235,${.2+.1*Math.sin(time*4+i)})`;ctx.lineWidth=1.5;
+    ctx.setLineDash([5,7]);ctx.stroke();ctx.setLineDash([]);
+
+    // Echo pulse
+    const ep=((time*4+i*1.5)%1);
+    const ex=cx+(pos.x-cx)*ep, ey=(cy-65)+(pos.y-(cy-65))*ep;
+    ctx.fillStyle=`rgba(220,38,38,${.8-ep*.7})`;ctx.beginPath();ctx.arc(ex,ey,4,0,Math.PI*2);ctx.fill();
+
+    // OFDM: show ghost targets (grating lobes)
+    if(waveform==='ofdm'){
+      for(let g=0;g<2;g++){
+        const ghostR=uav.range*(0.5+g*0.7);
+        const ghostAng=uav.angleRad+(Math.sin(time+i+g)*0.3);
+        const gx=cx+Math.cos(ghostAng)*ghostR*scale;
+        const gy=cy-Math.sin(ghostAng)*ghostR*scale*0.65;
+        ctx.strokeStyle='rgba(220,38,38,.15)';ctx.lineWidth=1;ctx.setLineDash([2,3]);
+        ctx.beginPath();ctx.moveTo(cx,cy-65);ctx.lineTo(gx,gy);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle='rgba(220,38,38,.25)';ctx.beginPath();ctx.arc(gx,gy,5,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(220,38,38,.4)';ctx.font='bold 9px IBM Plex Mono';ctx.textAlign='center';
+        ctx.fillText('GHOST',gx,gy-8);ctx.textAlign='left';
+      }
+    }
   });
 
   // === COMM LINK to UE ===
-  const uePos = ue.getXY(cx, cy, scale);
-  // Comm beam
-  const commGrad = ctx.createLinearGradient(bsX, bsY-55, uePos.x, uePos.y);
-  commGrad.addColorStop(0, 'rgba(0,255,163,0.2)');
-  commGrad.addColorStop(1, 'rgba(0,255,163,0.02)');
-  ctx.beginPath();
-  ctx.moveTo(bsX, bsY - 55);
-  ctx.lineTo(uePos.x, uePos.y);
-  ctx.strokeStyle = commGrad;
-  ctx.lineWidth = 6;
-  ctx.stroke();
+  const uePos=ue.getXY(cx,cy,scale);
+  ctx.beginPath();ctx.moveTo(cx,cy-65);ctx.lineTo(uePos.x,uePos.y);
+  ctx.strokeStyle='rgba(5,150,105,.3)';ctx.lineWidth=6;ctx.stroke();
+  for(let p=0;p<3;p++){const ph=((time*2+p*.33)%1);
+    ctx.fillStyle=`rgba(5,150,105,${.8-ph*.6})`;ctx.beginPath();ctx.arc(cx+(uePos.x-cx)*ph,(cy-65)+(uePos.y-(cy-65))*ph,4,0,Math.PI*2);ctx.fill();}
 
-  // Data packets flowing
-  for (let p = 0; p < 3; p++) {
-    const phase = ((time * 2 + p * 0.33) % 1);
-    const px = bsX + (uePos.x - bsX) * phase;
-    const py = (bsY - 55) + (uePos.y - (bsY - 55)) * phase;
-    ctx.beginPath();
-    ctx.arc(px, py, 2.5, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(0,255,163,${0.9 - phase * 0.7})`;
-    ctx.fill();
-  }
+  // UE icon (bigger)
+  ctx.fillStyle='#f0fdf4';ctx.strokeStyle='#059669';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(uePos.x-10,uePos.y-14,20,28,4);ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(5,150,105,.3)';ctx.fillRect(uePos.x-7,uePos.y-10,14,18);
+  ctx.fillStyle='#059669';ctx.font='bold 11px IBM Plex Mono';ctx.textAlign='center';
+  ctx.fillText('UE (Bob)',uePos.x,uePos.y+26);ctx.textAlign='left';
 
-  // UE icon
-  ctx.fillStyle = '#0f1a2e';
-  ctx.strokeStyle = 'rgba(0,255,163,0.6)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.roundRect(uePos.x - 8, uePos.y - 12, 16, 24, 3);
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = 'rgba(0,255,163,0.4)';
-  ctx.fillRect(uePos.x - 5, uePos.y - 8, 10, 14);
-  ctx.fillStyle = 'rgba(0,255,163,0.7)';
-  ctx.font = '9px JetBrains Mono';
-  ctx.textAlign = 'center';
-  ctx.fillText('UE', uePos.x, uePos.y + 22);
-  ctx.textAlign = 'left';
-
-  // === DRAW UAVs ===
-  uavs.forEach((uav, i) => {
-    const pos = uav.getXY(cx, cy, scale);
+  // === DRAW UAVs (bigger) ===
+  uavs.forEach((uav,i)=>{
+    const pos=uav.getXY(cx,cy,scale);
+    uav.trail.push({x:pos.x,y:pos.y});if(uav.trail.length>50)uav.trail.shift();
 
     // Trail
-    uav.trail.push({ x: pos.x, y: pos.y });
-    if (uav.trail.length > 40) uav.trail.shift();
-    if (uav.trail.length > 2) {
+    if(uav.trail.length>2){
       ctx.beginPath();
-      for (let t = 0; t < uav.trail.length; t++) {
-        const alpha = t / uav.trail.length * 0.3;
-        ctx.strokeStyle = uav.color.replace(')', `,${alpha})`).replace('rgb', 'rgba').replace('#', '');
-        if (t === 0) ctx.moveTo(uav.trail[t].x, uav.trail[t].y);
-        else ctx.lineTo(uav.trail[t].x, uav.trail[t].y);
-      }
-      ctx.strokeStyle = `${uav.color}33`;
-      ctx.lineWidth = 1;
-      ctx.stroke();
+      uav.trail.forEach((p,t)=>{t===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);});
+      ctx.strokeStyle=uav.color+'30';ctx.lineWidth=1.5;ctx.stroke();
     }
 
-    // UAV body
-    const sz = 7;
-    ctx.save();
-    ctx.translate(pos.x, pos.y);
-
+    // UAV body (bigger)
+    const sz=10;
+    ctx.save();ctx.translate(pos.x,pos.y);
     // Shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.3)';
-    ctx.beginPath();
-    ctx.ellipse(2, 4, sz + 2, 3, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Propeller glow
-    const propGlow = ctx.createRadialGradient(0, 0, 0, 0, 0, sz * 2);
-    propGlow.addColorStop(0, `${uav.color}15`);
-    propGlow.addColorStop(1, 'transparent');
-    ctx.fillStyle = propGlow;
-    ctx.fillRect(-sz*2, -sz*2, sz*4, sz*4);
-
+    ctx.fillStyle='rgba(0,0,0,.08)';ctx.beginPath();ctx.ellipse(2,5,sz+3,4,0,0,Math.PI*2);ctx.fill();
     // Arms
-    ctx.strokeStyle = uav.color + '88';
-    ctx.lineWidth = 1.5;
-    for (let a = 0; a < 4; a++) {
-      const armAng = (a * Math.PI / 2) + Math.PI / 4;
+    for(let a=0;a<4;a++){
+      const armA=a*Math.PI/2+Math.PI/4;
+      ctx.strokeStyle=uav.color+'99';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(armA)*sz,Math.sin(armA)*sz);ctx.stroke();
+      // Spinning propeller
+      const pa=time*18+a*1.57+i;
+      ctx.strokeStyle=uav.color+'55';ctx.lineWidth=1.5;
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(armAng) * sz, Math.sin(armAng) * sz);
-      ctx.stroke();
-      // Propeller
-      const propAng = time * 20 + a * 1.57 + i;
-      const px = Math.cos(armAng) * sz;
-      const py = Math.sin(armAng) * sz;
-      ctx.strokeStyle = uav.color + '44';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(px + Math.cos(propAng)*4, py + Math.sin(propAng)*4);
-      ctx.lineTo(px - Math.cos(propAng)*4, py - Math.sin(propAng)*4);
+      ctx.moveTo(Math.cos(armA)*sz+Math.cos(pa)*5,Math.sin(armA)*sz+Math.sin(pa)*5);
+      ctx.lineTo(Math.cos(armA)*sz-Math.cos(pa)*5,Math.sin(armA)*sz-Math.sin(pa)*5);
       ctx.stroke();
     }
-
-    // Center body
-    ctx.fillStyle = uav.color;
-    ctx.beginPath();
-    ctx.arc(0, 0, 3, 0, Math.PI * 2);
-    ctx.fill();
-
+    ctx.fillStyle=uav.color;ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();
     ctx.restore();
 
-    // ID label
-    ctx.fillStyle = uav.color + 'cc';
-    ctx.font = 'bold 9px JetBrains Mono';
-    ctx.fillText(`T${uav.id + 1}`, pos.x + 10, pos.y - 4);
-    if (uav.detected) {
-      ctx.fillStyle = uav.color + '77';
-      ctx.font = '8px JetBrains Mono';
-      ctx.fillText(`${uav.estRange.toFixed(0)}m`, pos.x + 10, pos.y + 6);
+    // Labels (bigger, always visible)
+    ctx.fillStyle=uav.color;ctx.font='bold 11px IBM Plex Mono';
+    ctx.fillText(`T${uav.id+1}`,pos.x+14,pos.y-2);
+    ctx.fillStyle=uav.color+'99';ctx.font='10px IBM Plex Mono';
+    ctx.fillText(`${uav.estRange.toFixed(0)}m · ${uav.estVel.toFixed(0)}m/s`,pos.x+14,pos.y+10);
+    // Detection ring
+    if(uav.detected){
+      ctx.strokeStyle=uav.color+'40';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(pos.x,pos.y,16,0,Math.PI*2);ctx.stroke();
     }
   });
 
-  // === TITLE OVERLAY ===
-  ctx.fillStyle = 'rgba(0,200,255,0.12)';
-  ctx.font = '600 11px JetBrains Mono';
-  ctx.fillText('MONOSTATIC ISAC — AERIAL SURVEILLANCE', 12, 20);
+  // OFDM degradation warning
+  if(waveform==='ofdm'){
+    ctx.fillStyle='rgba(220,38,38,.08)';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#dc2626';ctx.font='bold 14px Plus Jakarta Sans';
+    ctx.fillText('⚠ OFDM: ICI causes ghost targets + degraded estimation',12,h-16);
+  }
 }
 
-// === SCOPE: TX WAVEFORM ===
-function drawScopeWave() {
-  const canvas = document.getElementById('scopeWave');
-  const { ctx, w, h } = setupCanvas(canvas);
-  ctx.fillStyle = '#060c16';
-  ctx.fillRect(0, 0, w, h);
-
+// ============================================================
+//  SCOPE 1: TX WAVEFORM
+// ============================================================
+function drawScopeWave(){
+  const c=document.getElementById('scopeWave');
+  const{x:ctx,w,h}=setup(c);
+  ctx.fillStyle='#faf8f5';ctx.fillRect(0,0,w,h);
   // Grid
-  for (let y = 0; y < h; y += 30) { ctx.strokeStyle='rgba(0,255,163,0.04)'; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
-  for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+  for(let y=0;y<h;y+=30){ctx.strokeStyle='rgba(0,0,0,.04)';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  const cy=h/2;
+  ctx.strokeStyle='rgba(0,0,0,.08)';ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(w,cy);ctx.stroke();
 
-  const cy = h / 2;
-  ctx.strokeStyle = 'rgba(0,255,163,0.08)';
-  ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
-
-  // FMCW chirp portion
-  const chirpEnd = w * 0.35;
-  ctx.beginPath();
-  ctx.strokeStyle = '#ff5c5c';
-  ctx.lineWidth = 1.5;
-  for (let x = 0; x < chirpEnd; x++) {
-    const t = x / chirpEnd;
-    const phase = 2*Math.PI*(4*t + 20*t*t) + frameNum * 0.05;
-    const y = cy - Math.cos(phase) * (h * 0.3) * (0.8 + 0.2*Math.sin(t*Math.PI));
-    x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  if(waveform==='ocdm'){
+    // FMCW chirp + OCDM payload
+    const chirpEnd=w*.35;
+    ctx.beginPath();ctx.strokeStyle='#dc2626';ctx.lineWidth=2;
+    for(let x=0;x<chirpEnd;x++){const t=x/chirpEnd;const y=cy-Math.cos(2*Math.PI*(4*t+20*t*t)+frameNum*.04)*(h*.3);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();
+    ctx.strokeStyle='rgba(0,0,0,.12)';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(chirpEnd,0);ctx.lineTo(chirpEnd,h);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.strokeStyle='#7c3aed';ctx.lineWidth=1.5;
+    for(let x=chirpEnd;x<w;x++){const t=(x-chirpEnd)/(w-chirpEnd);let v=0;for(let k=0;k<6;k++)v+=Math.cos(2*Math.PI*(3+k*5)*t+k*1.3+frameNum*.025)/6;
+      const y=cy-v*(h*.3);x===chirpEnd?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();
+    ctx.fillStyle='#dc2626';ctx.font='bold 10px IBM Plex Mono';ctx.fillText('FMCW Pilot',6,h-8);
+    ctx.fillStyle='#7c3aed';ctx.fillText('OCDM Payload',chirpEnd+6,h-8);
+    document.getElementById('scopeWaveLabel').textContent='TX Waveform — OCDM-FMCW';
+    document.getElementById('scopeWaveSub').textContent='Chirp pilot + subchirp payload · 20 MHz';
+  } else {
+    // OFDM: fixed sinusoids
+    ctx.beginPath();ctx.strokeStyle='#6b7280';ctx.lineWidth=2;
+    for(let x=0;x<w;x++){const t=x/w;let v=0;for(let k=0;k<8;k++)v+=Math.cos(2*Math.PI*(2+k*6)*t+k*.7+frameNum*.02)/8;
+      const y=cy-v*(h*.3);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();
+    ctx.fillStyle='#6b7280';ctx.font='bold 10px IBM Plex Mono';ctx.fillText('OFDM — Fixed-freq subcarriers',6,h-8);
+    document.getElementById('scopeWaveLabel').textContent='TX Waveform — OFDM';
+    document.getElementById('scopeWaveSub').textContent='Standard subcarriers · 20 MHz · vulnerable to Doppler';
   }
-  ctx.stroke();
+  // Axis
+  ctx.fillStyle='rgba(0,0,0,.2)';ctx.font='9px IBM Plex Mono';ctx.fillText('Time (samples) →',w-100,h-4);
+}
 
-  // Divider
-  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
-  ctx.setLineDash([2,3]);
-  ctx.beginPath(); ctx.moveTo(chirpEnd, 0); ctx.lineTo(chirpEnd, h); ctx.stroke();
-  ctx.setLineDash([]);
+// ============================================================
+//  SCOPE 2: AMBIGUITY FUNCTION
+// ============================================================
+function drawScopeAF(){
+  const c=document.getElementById('scopeAF');
+  const{x:ctx,w,h}=setup(c);
+  const pad={l:40,r:10,t:36,b:24};
+  const pw=w-pad.l-pad.r, ph=h-pad.t-pad.b;
+  ctx.fillStyle='#faf8f5';ctx.fillRect(0,0,w,h);
 
-  // OCDM payload portion
-  ctx.beginPath();
-  ctx.strokeStyle = '#00ffa3';
-  ctx.lineWidth = 1.2;
-  for (let x = chirpEnd; x < w; x++) {
-    const t = (x - chirpEnd) / (w - chirpEnd);
-    let val = 0;
-    for (let k = 0; k < 6; k++) {
-      val += Math.cos(2*Math.PI*(3+k*5)*t + k*1.3 + frameNum*0.03 + k*0.5) / 6;
+  // Axes
+  ctx.strokeStyle='#d1cdc4';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,h-pad.b);ctx.lineTo(w-pad.r,h-pad.b);ctx.stroke();
+  ctx.fillStyle='#64748b';ctx.font='9px IBM Plex Mono';
+  ctx.fillText('Range →',w-60,h-5);
+  ctx.save();ctx.translate(10,h/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('|χ(τ,0)| (dB)',0,0);ctx.restore();ctx.textAlign='left';
+
+  // Y ticks
+  ctx.textAlign='right';
+  for(let i=0;i<=4;i++){const v=-i*15;const y=pad.t+i/4*ph;ctx.fillText(v+'',pad.l-4,y+4);ctx.strokeStyle='rgba(0,0,0,.04)';ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();}
+  ctx.textAlign='left';
+
+  if(waveform==='ocdm'){
+    // OCDM-FMCW: thumbtack AF — sharp main peak, low sidelobes
+    ctx.beginPath();ctx.strokeStyle='#7c3aed';ctx.lineWidth=2;
+    for(let i=0;i<pw;i++){
+      const tau=(i/pw-0.5)*2; // -1 to 1
+      // Sharp sinc-like main lobe + very low sidelobes
+      let val;
+      if(Math.abs(tau)<0.02) val=0;
+      else if(Math.abs(tau)<0.06) val=-20-Math.abs(tau)*200;
+      else val=-45-Math.random()*8;
+      val=Math.max(-60,val);
+      const y=pad.t+(-val)/60*ph;
+      i===0?ctx.moveTo(pad.l+i,y):ctx.lineTo(pad.l+i,y);
     }
-    const y = cy - val * (h * 0.32);
-    x === chirpEnd ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.fillStyle='#7c3aed';ctx.font='bold 9px IBM Plex Mono';ctx.fillText('Thumbtack ✓ — No grating lobes',pad.l+5,pad.t+14);
+    document.getElementById('scopeAFSub').textContent='Range cut · clean sidelobes < −40 dB';
+  } else {
+    // OFDM: AF with grating lobes (from your ofdm_af.pdf)
+    ctx.beginPath();ctx.strokeStyle='#6b7280';ctx.lineWidth=2;
+    for(let i=0;i<pw;i++){
+      const tau=(i/pw-0.5)*2;
+      let val;
+      if(Math.abs(tau)<0.02) val=0;
+      else if(Math.abs(tau)<0.06) val=-15-Math.abs(tau)*150;
+      // Grating lobes at periodic intervals
+      else if(Math.abs(Math.abs(tau)-0.25)<0.03) val=-8-Math.random()*3;
+      else if(Math.abs(Math.abs(tau)-0.5)<0.03) val=-12-Math.random()*3;
+      else if(Math.abs(Math.abs(tau)-0.75)<0.03) val=-10-Math.random()*3;
+      else val=-30-Math.random()*10;
+      val=Math.max(-60,val);
+      const y=pad.t+(-val)/60*ph;
+      i===0?ctx.moveTo(pad.l+i,y):ctx.lineTo(pad.l+i,y);
+    }
+    ctx.stroke();
+    // Mark grating lobes
+    ctx.fillStyle='#dc2626';ctx.font='bold 9px IBM Plex Mono';
+    const lobePositions=[0.25,0.5,0.75,-0.25,-0.5,-0.75];
+    lobePositions.forEach(lp=>{
+      const x=pad.l+(lp/2+0.5)*pw;
+      if(x>pad.l&&x<w-pad.r){
+        ctx.fillStyle='rgba(220,38,38,.15)';ctx.fillRect(x-4,pad.t,8,ph);
+      }
+    });
+    ctx.fillStyle='#dc2626';ctx.fillText('⚠ Grating lobes → ghost targets!',pad.l+5,pad.t+14);
+    document.getElementById('scopeAFSub').textContent='Range cut · grating lobes at comb-pilot intervals';
   }
-  ctx.stroke();
-
-  // Labels
-  ctx.fillStyle = 'rgba(255,92,92,0.6)';
-  ctx.font = '9px JetBrains Mono';
-  ctx.fillText('FMCW', 6, h - 8);
-  ctx.fillStyle = 'rgba(0,255,163,0.6)';
-  ctx.fillText('OCDM Payload', chirpEnd + 6, h - 8);
 }
 
-// === SCOPE: RANGE-DOPPLER MAP ===
-function drawScopeRD() {
-  const canvas = document.getElementById('scopeRD');
-  const { ctx, w, h } = setupCanvas(canvas);
-  ctx.fillStyle = '#060c16';
-  ctx.fillRect(0, 0, w, h);
+// ============================================================
+//  SCOPE 3: RANGE-DOPPLER MAP
+// ============================================================
+function drawScopeRD(){
+  const c=document.getElementById('scopeRD');
+  const{x:ctx,w,h}=setup(c);
+  const pad={l:40,r:10,t:36,b:24};
+  const pw=w-pad.l-pad.r, ph=h-pad.t-pad.b;
+  ctx.fillStyle='#faf8f5';ctx.fillRect(0,0,w,h);
 
-  // Grid
-  ctx.strokeStyle = 'rgba(255,92,92,0.04)';
-  for (let y = 0; y < h; y += 25) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
-  for (let x = 0; x < w; x += 30) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+  // Axes
+  ctx.strokeStyle='#d1cdc4';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,h-pad.b);ctx.lineTo(w-pad.r,h-pad.b);ctx.stroke();
+  ctx.fillStyle='#64748b';ctx.font='9px IBM Plex Mono';
+  ctx.fillText('Range (m) →',w-80,h-5);
+  ctx.save();ctx.translate(10,h/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('Velocity (m/s)',0,0);ctx.restore();ctx.textAlign='left';
 
   // Noise floor
-  const imgData = ctx.createImageData(w, h);
-  for (let i = 0; i < imgData.data.length; i += 4) {
-    const noise = Math.random() * 12;
-    imgData.data[i] = noise * 0.3;
-    imgData.data[i+1] = noise * 0.1;
-    imgData.data[i+2] = noise * 0.8;
-    imgData.data[i+3] = 255;
+  for(let x=0;x<pw;x+=3)for(let y=0;y<ph;y+=3){
+    const n=Math.random()*.06;
+    ctx.fillStyle=`rgba(100,116,139,${n})`;ctx.fillRect(pad.l+x,pad.t+y,2,2);
   }
-  ctx.putImageData(imgData, 0, 0);
 
   // Target peaks
-  const detected = uavs.filter(u => u.detected);
-  detected.forEach(uav => {
-    const rx = (uav.range / 400) * w;
-    const vy = h/2 - (uav.speed / 120) * (h * 0.4);
-    // Glow
-    const peakGrad = ctx.createRadialGradient(rx, vy, 0, rx, vy, 20);
-    peakGrad.addColorStop(0, 'rgba(255,92,92,0.9)');
-    peakGrad.addColorStop(0.3, 'rgba(255,92,92,0.3)');
-    peakGrad.addColorStop(1, 'transparent');
-    ctx.fillStyle = peakGrad;
-    ctx.fillRect(rx-20, vy-20, 40, 40);
-    // Peak
-    ctx.fillStyle = '#ff5c5c';
-    ctx.beginPath();
-    ctx.arc(rx, vy, 3, 0, Math.PI*2);
-    ctx.fill();
-    // Label
-    ctx.fillStyle = '#ff5c5caa';
-    ctx.font = '8px JetBrains Mono';
-    ctx.fillText(`T${uav.id+1}`, rx + 6, vy - 4);
-  });
+  const detected=uavs.filter(u=>u.detected);
+  detected.forEach(uav=>{
+    const rx=pad.l+(uav.range/350)*pw;
+    const vy=pad.t+ph/2-(uav.speed/100)*(ph*0.4);
+    // Peak glow
+    const g=ctx.createRadialGradient(rx,vy,0,rx,vy,18);
+    g.addColorStop(0,uav.color+'99');g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;ctx.fillRect(rx-18,vy-18,36,36);
+    ctx.fillStyle=uav.color;ctx.beginPath();ctx.arc(rx,vy,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=uav.color;ctx.font='bold 9px IBM Plex Mono';ctx.fillText('T'+(uav.id+1),rx+7,vy-3);
 
-  // Axis labels
-  ctx.fillStyle = 'rgba(255,92,92,0.3)';
-  ctx.font = '8px JetBrains Mono';
-  ctx.fillText('Range →', w - 55, h - 6);
-  ctx.save();
-  ctx.translate(8, h/2 + 20);
-  ctx.rotate(-Math.PI/2);
-  ctx.fillText('Velocity →', 0, 0);
-  ctx.restore();
-
-  document.getElementById('scopeRDVal').textContent = `${detected.length} targets`;
-}
-
-// === SCOPE: CONSTELLATION ===
-function drawScopeConst() {
-  const canvas = document.getElementById('scopeConst');
-  const { ctx, w, h } = setupCanvas(canvas);
-  ctx.fillStyle = '#060c16';
-  ctx.fillRect(0, 0, w, h);
-
-  const cx = w/2, cy = h/2;
-
-  // Grid cross
-  ctx.strokeStyle = 'rgba(0,200,255,0.06)';
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
-
-  // Grid circles
-  for (let r = 1; r <= 2; r++) {
-    ctx.beginPath();
-    ctx.arc(cx, cy, r * Math.min(w,h) * 0.22, 0, Math.PI*2);
-    ctx.strokeStyle = 'rgba(0,200,255,0.04)';
-    ctx.stroke();
-  }
-
-  // 16-QAM ideal points
-  const spread = Math.min(w,h) * 0.16;
-  const ideal = [];
-  for (let i = -3; i <= 3; i += 2) {
-    for (let q = -3; q <= 3; q += 2) {
-      ideal.push({ i: i/3, q: q/3 });
+    // OFDM: ghost peaks
+    if(waveform==='ofdm'){
+      for(let g=0;g<2;g++){
+        const gx=rx+(Math.sin(frameNum*.01+uav.id+g)*30);
+        const gy=vy+(Math.cos(frameNum*.01+uav.id+g)*20);
+        ctx.fillStyle='rgba(220,38,38,.25)';ctx.beginPath();ctx.arc(gx,gy,3,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(220,38,38,.4)';ctx.font='7px IBM Plex Mono';ctx.fillText('ghost',gx+4,gy-2);
+      }
     }
-  }
-
-  // Noisy received symbols
-  const noiseLevel = 0.06 + 0.03 * Math.sin(frameNum * 0.01);
-  for (let s = 0; s < 120; s++) {
-    const ref = ideal[s % ideal.length];
-    const ni = ref.i + (Math.random()-0.5) * noiseLevel * 4;
-    const nq = ref.q + (Math.random()-0.5) * noiseLevel * 4;
-    const sx = cx + ni * spread;
-    const sy = cy - nq * spread;
-    ctx.fillStyle = `rgba(0,200,255,${0.25 + Math.random()*0.15})`;
-    ctx.beginPath();
-    ctx.arc(sx, sy, 1.5, 0, Math.PI*2);
-    ctx.fill();
-  }
-
-  // Ideal points
-  ideal.forEach(p => {
-    ctx.fillStyle = 'rgba(0,200,255,0.7)';
-    ctx.beginPath();
-    ctx.arc(cx + p.i*spread, cy - p.q*spread, 2.5, 0, Math.PI*2);
-    ctx.fill();
   });
 
-  // Axis labels
-  ctx.fillStyle = 'rgba(0,200,255,0.3)';
-  ctx.font = '8px JetBrains Mono';
-  ctx.fillText('I', w - 12, cy - 4);
-  ctx.fillText('Q', cx + 4, 12);
+  document.getElementById('scopeRDSub').textContent=`${detected.length} targets · ${waveform==='ofdm'?'+ ghost peaks!':'clean detection'}`;
 }
 
-// === SIDEBAR UPDATES ===
-function updateSidebar() {
-  // Target list
-  const tl = document.getElementById('targetList');
-  tl.innerHTML = uavs.filter(u => u.detected).map(u => `
+// ============================================================
+//  SCOPE 4: RMSE vs SNR (from your paper data)
+// ============================================================
+function drawScopeRMSE(){
+  const c=document.getElementById('scopeRMSE');
+  const{x:ctx,w,h}=setup(c);
+  const pad={l:42,r:10,t:36,b:26};
+  const pw=w-pad.l-pad.r, ph=h-pad.t-pad.b;
+  ctx.fillStyle='#faf8f5';ctx.fillRect(0,0,w,h);
+
+  // Axes
+  ctx.strokeStyle='#d1cdc4';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,h-pad.b);ctx.lineTo(w-pad.r,h-pad.b);ctx.stroke();
+
+  ctx.fillStyle='#64748b';ctx.font='9px IBM Plex Mono';
+  ctx.fillText('SNR (dB) →',w-70,h-4);
+  ctx.save();ctx.translate(10,h/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('Range RMSE (m)',0,0);ctx.restore();ctx.textAlign='left';
+
+  // SNR range: -40 to 20 dB
+  const snrMin=-40,snrMax=20;
+  // RMSE range: 0.1 to 1000 (log scale)
+  const rmseMin=Math.log10(0.1),rmseMax=Math.log10(1000);
+
+  // X ticks
+  ctx.textAlign='center';
+  for(let s=snrMin;s<=snrMax;s+=10){
+    const x=pad.l+(s-snrMin)/(snrMax-snrMin)*pw;
+    ctx.fillStyle='#94a3b8';ctx.font='8px IBM Plex Mono';ctx.fillText(s,x,h-pad.b+12);
+    ctx.strokeStyle='rgba(0,0,0,.04)';ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,h-pad.b);ctx.stroke();
+  }
+  ctx.textAlign='left';
+  // Y ticks (log)
+  ctx.textAlign='right';
+  [0.1,1,10,100,1000].forEach(v=>{
+    const y=pad.t+(1-(Math.log10(v)-rmseMin)/(rmseMax-rmseMin))*ph;
+    ctx.fillStyle='#94a3b8';ctx.font='8px IBM Plex Mono';ctx.fillText(v>=1?v:v.toFixed(1),pad.l-4,y+3);
+    ctx.strokeStyle='rgba(0,0,0,.03)';ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();
+  });
+  ctx.textAlign='left';
+
+  // Data curves (approximated from your range_rmse.pdf)
+  // OCDM-FMCW: lower RMSE
+  function plotCurve(snrData,rmseData,color,dash){
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;if(dash)ctx.setLineDash(dash);
+    snrData.forEach((s,i)=>{
+      const x=pad.l+(s-snrMin)/(snrMax-snrMin)*pw;
+      const y=pad.t+(1-(Math.log10(rmseData[i])-rmseMin)/(rmseMax-rmseMin))*ph;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.stroke();ctx.setLineDash([]);
+  }
+
+  const snrs=[-40,-30,-20,-10,0,10,20];
+
+  // OCDM-FMCW T1 (30m)
+  plotCurve(snrs,[200,50,8,1.5,0.5,0.3,0.2],'#7c3aed',null);
+  // OFDM T1
+  plotCurve(snrs,[300,80,15,4,1.5,0.8,0.5],'#6b7280',[5,4]);
+  // OCDM T2 (80m)
+  plotCurve(snrs,[250,60,10,2,0.7,0.4,0.25],'#2563eb',null);
+  // OFDM T2
+  plotCurve(snrs,[350,100,20,5,2,1.2,0.7],'#94a3b8',[5,4]);
+
+  // Legend
+  ctx.fillStyle='#7c3aed';ctx.font='bold 8px IBM Plex Mono';ctx.fillText('— OCDM T1',pad.l+5,pad.t+12);
+  ctx.fillStyle='#6b7280';ctx.fillText('--- OFDM T1',pad.l+5,pad.t+22);
+  ctx.fillStyle='#2563eb';ctx.fillText('— OCDM T2',pad.l+80,pad.t+12);
+  ctx.fillStyle='#94a3b8';ctx.fillText('--- OFDM T2',pad.l+80,pad.t+22);
+}
+
+// ============================================================
+//  SIDEBAR
+// ============================================================
+function updateSidebar(){
+  const tl=document.getElementById('targetList');
+  tl.innerHTML=uavs.filter(u=>u.detected).map(u=>`
     <div class="target-item">
       <div class="id" style="color:${u.color}">T${u.id+1}</div>
       <div class="meta">
@@ -665,8 +619,7 @@ function updateSidebar() {
     </div>
   `).join('');
 
-  // UE card
-  document.getElementById('ueCard').innerHTML = `
+  document.getElementById('ueCard').innerHTML=`
     <div><strong>Downlink Active</strong> — ${ue.modulation}</div>
     <div class="meta">
       <div><span class="lbl">SNR</span> <span class="val">${ue.snr.toFixed(1)} dB</span></div>
@@ -676,72 +629,64 @@ function updateSidebar() {
     </div>
   `;
 
-  // Metrics
-  const detected = uavs.filter(u => u.detected).length;
-  document.getElementById('metricsRow').innerHTML = `
-    <div class="metric-box"><div class="value" style="color:var(--red)">${detected}/${uavs.length}</div><div class="label">Targets Detected</div></div>
+  const det=uavs.filter(u=>u.detected).length;
+  document.getElementById('metricsRow').innerHTML=`
+    <div class="metric-box"><div class="value" style="color:var(--red)">${det}/${uavs.length}</div><div class="label">Targets Detected</div></div>
     <div class="metric-box"><div class="value" style="color:var(--green)">${ue.throughput.toFixed(0)}</div><div class="label">Throughput (Mbps)</div></div>
     <div class="metric-box"><div class="value" style="color:var(--blue)">${RANGE_RES.toFixed(1)}</div><div class="label">Range Res (m)</div></div>
-    <div class="metric-box"><div class="value" style="color:var(--yellow)">${frameNum}</div><div class="label">Frame Count</div></div>
+    <div class="metric-box"><div class="value" style="color:${waveform==='ocdm'?'var(--purple)':'var(--ofdm)'}">${waveform.toUpperCase()}</div><div class="label">Waveform</div></div>
   `;
 
-  // Config
-  document.getElementById('configPanel').innerHTML = `
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">
-      <span>Carrier</span><span style="color:var(--blue)">3.5 GHz</span>
-      <span>Bandwidth</span><span style="color:var(--blue)">20 MHz</span>
-      <span>Subcarriers</span><span style="color:var(--blue)">512</span>
-      <span>Array</span><span style="color:var(--blue)">ULA × 8</span>
-      <span>Waveform</span><span style="color:var(--green)">OCDM-FMCW</span>
-      <span>Modulation</span><span style="color:var(--green)">16-QAM</span>
+  document.getElementById('configPanel').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 12px">
+      <span>Carrier</span><span style="color:var(--blue);font-weight:600">3.5 GHz</span>
+      <span>Bandwidth</span><span style="color:var(--blue);font-weight:600">20 MHz</span>
+      <span>Subcarriers</span><span style="color:var(--blue);font-weight:600">512</span>
+      <span>Array</span><span style="color:var(--blue);font-weight:600">ULA × 8</span>
+      <span>Waveform</span><span style="color:${waveform==='ocdm'?'var(--purple)':'var(--ofdm)'};font-weight:700">${waveform==='ocdm'?'OCDM-FMCW':'OFDM'}</span>
+      <span>Modulation</span><span style="color:var(--green);font-weight:600">16-QAM</span>
     </div>
   `;
 
-  document.getElementById('frameCount').textContent = frameNum;
-  document.getElementById('uavCountLabel').textContent = uavs.length;
+  document.getElementById('frameCount').textContent=frameNum;
+  document.getElementById('uavCountLabel').textContent=uavs.length;
 }
 
-// === MAIN LOOP ===
-function tick() {
-  if (!paused) {
-    frameNum++;
-    uavs.forEach(u => u.update(0.016));
-    ue.update();
-  }
+// ============================================================
+//  CONTROLS
+// ============================================================
+document.getElementById('btnPause').addEventListener('click',function(){paused=!paused;this.textContent=paused?'▶':'⏸';});
+document.getElementById('btnReset').addEventListener('click',()=>{frameNum=0;initUAVs(4);});
+document.getElementById('btnAddUAV').addEventListener('click',()=>{if(uavs.length<8)uavs.push(new UAV(uavs.length));});
+document.getElementById('btnRemUAV').addEventListener('click',()=>{if(uavs.length>1)uavs.pop();});
+
+document.getElementById('btnOCDM').addEventListener('click',function(){
+  waveform='ocdm';this.classList.add('ocdm-active');
+  document.getElementById('btnOFDM').classList.remove('ofdm-active');
+  document.getElementById('wfBadge').className='wf-badge ocdm';
+  document.getElementById('wfBadge').textContent='OCDM-FMCW';
+});
+document.getElementById('btnOFDM').addEventListener('click',function(){
+  waveform='ofdm';this.classList.add('ofdm-active');
+  document.getElementById('btnOCDM').classList.remove('ocdm-active');
+  document.getElementById('wfBadge').className='wf-badge ofdm';
+  document.getElementById('wfBadge').textContent='OFDM';
+});
+
+// ============================================================
+//  MAIN LOOP
+// ============================================================
+function tick(){
+  if(!paused){frameNum++;uavs.forEach(u=>u.update(0.016));ue.update();}
   drawMain();
   drawScopeWave();
+  drawScopeAF();
   drawScopeRD();
-  drawScopeConst();
-  if (frameNum % 3 === 0) updateSidebar();
+  drawScopeRMSE();
+  if(frameNum%3===0)updateSidebar();
   requestAnimationFrame(tick);
 }
 
-// === CONTROLS ===
-document.getElementById('btnPause').addEventListener('click', function() {
-  paused = !paused;
-  this.textContent = paused ? '▶ Play' : '⏸ Pause';
-  this.classList.toggle('active', paused);
-});
-
-document.getElementById('btnReset').addEventListener('click', () => {
-  frameNum = 0;
-  initUAVs(4);
-});
-
-document.getElementById('btnAddUAV').addEventListener('click', () => {
-  if (uavs.length < 10) uavs.push(new UAV(uavs.length));
-});
-
-document.getElementById('btnRemUAV').addEventListener('click', () => {
-  if (uavs.length > 1) uavs.pop();
-});
-
-// === RESIZE ===
-window.addEventListener('resize', () => {
-  drawMain(); drawScopeWave(); drawScopeRD(); drawScopeConst();
-});
-
-// === START ===
 updateSidebar();
 requestAnimationFrame(tick);
 </script>
