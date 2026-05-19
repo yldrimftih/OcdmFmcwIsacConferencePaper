@@ -129,22 +129,22 @@
             where $k, n \in \{0,1,  \dots, N-1\}$ are the discrete subchirp and time indices, respectively. By employing these phase sequences within the IDFnT framework in Equation (\ref{eq:idfn_transform}), the OCDM-modulated vector $\mathbf{t}_{\text{Payload}}$ is constructed accordingly. 
 
         \subsection{FMCW Generation within OCDM Framework}
-            The FMCW component, $\mathbf{t}_{FMCW}$, is natively generated within the OCDM framework by applying the IDFnT in (\ref{eq:idfn_transform}) to a sparse Fresnel-domain pilot vector. Specifically, for an FMCW sequence length of $N_F$ samples, the input vector $\mathbf{u} \in \mathbb{C}^{N_F \times 1}$ has entries $P(k)$ that are zero everywhere except at a designated radar index $k_r$:
+            The FMCW component, $\mathbf{t}_{FMCW}$, is natively generated within the OCDM framework by applying the IDFnT in (\ref{eq:idfn_transform}) to a sparse Fresnel-domain pilot vector. Specifically, for an FMCW sequence length of $N_F$ samples, the input vector $\mathbf{u} \in \mathbb{C}^{N_F \times 1}$ has entries $P(m)$ that are zero everywhere except at a designated radar index $m_r$:
             \begin{equation}
-                P(k) = 
+                P(m) = 
                 \begin{cases} 
-                    \sqrt{N_F}, & k = k_r \\ 
-                    0, & k \neq k_r 
+                    \sqrt{N_F}, & m = m_r \\ 
+                    0, & m \neq m_r 
                 \end{cases}
             \end{equation}
-            Substituting $P(k)$ into (\ref{eq:idfn_transform}) and applying the corresponding $N_F$-point IDFnT, the summation collapses to a single term:
+            Substituting $P(m)$ into (\ref{eq:idfn_transform}) and applying the corresponding $N_F$-point IDFnT, the summation collapses to a single term:
             \begin{equation}
                 \begin{split}
-                    t_{FMCW}(n) &= \frac{1}{\sqrt{N_F}} \sum_{k=0}^{N_F-1} P(k)\,\Theta_1^*(n)\Theta_2^*(k)\,e^{-j\frac{2\pi}{N_F}n\times k} \\
-                                &= \Theta_1^*(n)\,\Theta_2^*(k_r)\,e^{-j\frac{2\pi}{N_F}n\times k_r}
+                    t_{FMCW}(q) &= \frac{1}{\sqrt{N_F}} \sum_{m=0}^{N_F-1} P(m)\,\Theta_1^*(q,q)\Theta_2^*(m,m)\,e^{-j\frac{2\pi}{N_F}q\times m} \\
+                        &= \Theta_1^*(q,q)\,\Theta_2^*(m_r,m_r)\,e^{-j\frac{2\pi}{N_F}q\times m_r}
                 \end{split}
             \end{equation}
-            where $\Theta_1(n,n)$ and $\Theta_2(k,k)$ follow (\ref{eq:phase_sequences1}) and (\ref{eq:phase_sequences2}) with $N$ replaced by $N_F$, and $(\cdot)^*$ denotes complex conjugation. Activating a single index $k_r$ naturally yields a pure unmodulated orthogonal chirp, forming the radar transmission vector $\mathbf{t}_{FMCW}$ and enabling unified sensing and communication via shared hardware.
+            where $\Theta_1(q,q)$ and $\Theta_2(m,m)$ follow (\ref{eq:phase_sequences1}) and (\ref{eq:phase_sequences2}) with $N$ replaced by $N_F$, and $(\cdot)^*$ denotes complex conjugation. Activating a single index $m_r$ naturally yields a pure unmodulated orthogonal chirp, forming the radar transmission vector $\mathbf{t}_{FMCW}$ and enabling unified sensing and communication via shared hardware.
 
         \subsection{Receiver Architecture}
             The transceiver architecture of the proposed waveform is illustrated in Fig. \ref{fig:transmitter}. Accordingly, the integrated signal $\mathbf{s}$, comprising both the OCDM-modulated payload and FMCW sensing components, is transmitted through a multipath fading channel, resulting in the following composite received signal:
