@@ -2,7 +2,7 @@
 \IEEEoverridecommandlockouts
 
 %--------------------- Version Information --------------------
-% Version: 1.9.0
+% Version: 1.10.0
 % Date: 2026-05-04
 %%-------------------------------------------------------------
 
@@ -17,6 +17,9 @@
 \usepackage[font=footnotesize,labelfont=footnotesize]{subcaption}
 \usepackage{cite}
 \usepackage{epstopdf}
+\setlength{\arraycolsep}{2mm}  % bu komut multi-line denklemlerde acilmayi engelliyor
+\setlength{\abovedisplayskip}{2pt}  % Space before equations
+\setlength{\belowdisplayskip}{2.2pt}  % Space after equations
 % \raggedbottom
 
 \renewcommand{\thefootnote}{\arabic{footnote}}
@@ -243,13 +246,13 @@
         \end{table}
  
         \subsection{Communication Performance}
-            To establish a baseline for the proposed OCDM-based design, the communication performances of the conventional OFDM and OCDM waveforms in terms of bit error rate (BER) with respect to signal-to-noise ratio (SNR) for static and high-mobility environments are compared in Fig. \ref{fig:combined_ber_scenarios}.
+            To establish a baseline for the proposed OCDM-based design, the communication performances of the conventional OFDM and OCDM waveforms in terms of bit error rate (BER) with respect to signal-to-noise ratio (SNR) for static and high-mobility environments are compared in Fig. \ref{fig:combined_ber_scenarios}. 
             
             \subsubsection{Scenario 1: Echo Interference Impact}
-                Fig. \ref{fig:echo_diversity} demonstrates that under radar echo interference, OCDM achieves a slightly better performance at high SNR regime for 16-QAM, while it substantially outperforms OFDM for quadrature phase shift keying (QPSK) modulation.
+                In Fig. \ref{fig:echo_diversity}, the BER performance of the waveforms is presented under radar echo interference. As clearly observed in the figure, OCDM substantially outperforms OFDM for quadrature phase shift keying (QPSK) modulation. This advantage stems from OCDM’s chirp-based structure spreading each symbol across the entire bandwidth, which enables effective exploitation of multipath diversity and mitigates the deep frequency-selective fades that severely degrade OFDM under echo interference.
             
             \subsubsection{Scenario 2: High-Mobility Performance}
-                As clearly observed in Fig. \ref{fig:mobility_ber}, increasing mobility causes severe BER degradation for OFDM for both QPSK and 16-QAM due to the Doppler-induced loss of subcarrier orthogonality.
+                In Fig. \ref{fig:mobility_ber}, the BER performance of the waveforms is presented for high mobility conditions. As clearly observed in the figure, increasing mobility causes severe BER degradation for OFDM for both QPSK and 16-QAM due to the Doppler-induced loss of subcarrier orthogonality. Conversely, OCDM exhibits enhanced robustness to high Doppler spreads by leveraging its chirp-based signal structure.
 
             \begin{figure}[t!]
                 \centering
@@ -294,7 +297,7 @@
                 \centering
                 \begin{subfigure}{\linewidth}
                     \centering
-                    \includegraphics[width=2.5in]{Figures/range_rmse.pdf}
+                    \includegraphics[width=2.7in]{Figures/range_rmse.pdf}
                     \caption{Range RMSE: OCDM-FMCW versus OFDM.}
                     \label{fig:range_rmse}
                 \end{subfigure}
@@ -303,7 +306,7 @@
             
                 \begin{subfigure}{\linewidth}
                     \centering
-                    \includegraphics[width=2.5in]{Figures/velocity_rmse.pdf}
+                    \includegraphics[width=2.7in]{Figures/velocity_rmse.pdf}
                     \caption{Velocity RMSE: OCDM-FMCW versus OFDM.}
                     \label{fig:velocity_rmse}
                 \end{subfigure}
@@ -312,16 +315,17 @@
 
                 \begin{subfigure}{\linewidth}
                     \centering
-                    \includegraphics[width=2.5in]{Figures/angle_rmse.pdf}
+                    \includegraphics[width=2.7in]{Figures/angle_rmse.pdf}
                     \caption{Angle RMSE: OCDM-FMCW versus OFDM.}
                     \label{fig:angle_rmse}
                 \end{subfigure}
                 \caption{RMSE comparison of range, velocity, and angle estimation for four targets with varying RCS.}
                 \label{fig:multi_waveform_sensing}
+                \vspace{-0.5cm}
             \end{figure}    
             
             \subsubsection{Ambiguity Function Analysis}
-                In Fig. \ref{fig:ambiguity_comparison}, the ambiguity functions (AFs) of conventional OFDM, OCDM, and the proposed hybrid OCDM-FMCW are presented. The OFDM AF shows significant sidelobes and periodic range-Doppler ambiguities. These high sidelobes create false peaks that mask weaker targets, making detection algorithms ineffective for simultaneous multi-target extraction, which fundamentally explains the failure of OFDM in multi-target scenarios.
+                In Fig. \ref{fig:ambiguity_comparison}, the ambiguity functions (AFs) of the waveforms are presented. As observed, the OFDM AF shows significant sidelobes and periodic range-Doppler ambiguities. These sidelobes create false peaks masking weaker targets, which fundamentally explains the failure of OFDM in multi-target extraction.
 
                 In Fig. \ref{fig:ocdm_block_and_comb_ambiguity}, the AF of pure OCDM is evaluated under comb and block pilot configurations to illustrate how the pilot allocation strategy critically impacts sensing performance. As can be observed in Fig. \ref{fig:ocdm_block_and_comb_ambiguity}, when compared to Fig. \ref{fig:ofdm_ambiguity}, although the block-pilot pattern reduces range sidelobes compared to OFDM, it still exhibits significant range ambiguities. These results stem from the fact that the IDFnT spreads the signal power across the entire time and frequency domains; allocating pilots at periodic intervals disrupts the continuous chirp structure, thereby ultimately producing false peaks.
 
@@ -356,8 +360,9 @@
                     
                     \caption{Ambiguity function comparison across different waveforms and pilot allocation strategies.}
                     \label{fig:ambiguity_comparison}
+                    \vspace{-0.40cm}
                 \end{figure}
-                \vspace{-0.20cm}
+                
     % \section{Conclusion}
         %  In this study, a novel hybrid OCDM-FMCW waveform has been proposed and evaluated for a monostatic ISAC setup to detect UAVs in high-mobility and radar-echo interference scenarios. Superior Doppler resilience has been demonstrated by the OCDM component, preventing the severe communication link failures experienced by OFDM at high velocities. Under radar echo interference, a significantly lower BER floor has been achieved by OCDM through the utilization of multipath diversity. Furthermore, the severe range ambiguities inherent to pure pilot-based sensing have been effectively resolved by the hybrid design. It has been demonstrated that a block-type frame structure is essential to minimize ISI and prevent the grating lobes associated with comb-type allocations. Consequently, the proposed waveform is established as a robust candidate for demanding ISAC applications. Detailed PAPR analysis and corresponding mitigation strategies are deferred to future work.
     \section{Conclusion}
