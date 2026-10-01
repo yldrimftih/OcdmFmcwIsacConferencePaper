@@ -1,0 +1,30 @@
+========== MOBILITY (Scenario 2), OFDM ==========
+Fixed SNR: 25 dB
+
+--- 4-QAM ---
+  v =   0 km/h (f_d =    0.0 Hz) | BER = 6.563e-03
+  v =  50 km/h (f_d =  162.0 Hz) | BER = 7.067e-03
+  v = 100 km/h (f_d =  324.1 Hz) | BER = 7.011e-03
+  v = 150 km/h (f_d =  486.1 Hz) | BER = 8.417e-03
+  v = 200 km/h (f_d =  648.1 Hz) | BER = 8.094e-03
+  v = 250 km/h (f_d =  810.2 Hz) | BER = 7.561e-03
+  v = 300 km/h (f_d =  972.2 Hz) | BER = 8.361e-03
+  v = 350 km/h (f_d = 1134.3 Hz) | BER = 9.391e-03
+  v = 400 km/h (f_d = 1296.3 Hz) | BER = 9.611e-03
+  v = 450 km/h (f_d = 1458.3 Hz) | BER = 1.011e-02
+  v = 500 km/h (f_d = 1620.4 Hz) | BER = 9.613e-03
+
+--- 16-QAM ---
+  v =   0 km/h (f_d =    0.0 Hz) | BER = 1.949e-02
+  v =  50 km/h (f_d =  162.0 Hz) | BER = 2.318e-02
+  v = 100 km/h (f_d =  324.1 Hz) | BER = 2.404e-02
+  v = 150 km/h (f_d =  486.1 Hz) | BER = 2.531e-02
+  v = 200 km/h (f_d =  648.1 Hz) | BER = 2.427e-02
+  v = 250 km/h (f_d =  810.2 Hz) | BER = 2.650e-02
+  v = 300 km/h (f_d =  972.2 Hz) | BER = 2.765e-02
+  v = 350 km/h (f_d = 1134.3 Hz) | BER = 2.726e-02
+  v = 400 km/h (f_d = 1296.3 Hz) | BER = 2.929e-02
+  v = 450 km/h (f_d = 1458.3 Hz) | BER = 3.020e-02
+  v = 500 km/h (f_d = 1620.4 Hz) | BER = 3.059e-02
+
+Saved: ../SimulationResultsMatFiles/mobility_ofdm_20db.mat

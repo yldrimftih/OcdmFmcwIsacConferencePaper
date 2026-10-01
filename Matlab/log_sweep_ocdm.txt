@@ -1,0 +1,34 @@
+=== Echo model (Eq. 13), total echo-to-signal ratio = -26.0 dB ===
+  Target 1: R =  30 m, RCS = -10 dBsm, A = -26.3 dB, alpha = 0.0486, D =  4 samples
+  Target 2: R =  80 m, RCS =  -5 dBsm, A = -38.3 dB, alpha = 0.0122, D = 11 samples
+  Target 3: R = 150 m, RCS = -20 dBsm, A = -64.2 dB, alpha = 0.0006, D = 20 samples
+  Target 4: R = 300 m, RCS = -15 dBsm, A = -71.3 dB, alpha = 0.0003, D = 40 samples
+
+Simulating 4-QAM (FMCW-based channel estimation, echo = 1)...
+  SNR = 20 dB, BER = 5.66e-05 | dropped 0/2000
+  SNR = 25 dB, BER = 1.66e-05 | dropped 0/2000
+  SNR = 30 dB, BER = 1.51e-05 | dropped 0/2000
+
+Simulating 16-QAM (FMCW-based channel estimation, echo = 1)...
+  SNR = 20 dB, BER = 1.76e-02 | dropped 0/2000
+  SNR = 25 dB, BER = 5.86e-03 | dropped 0/2000
+  SNR = 30 dB, BER = 3.24e-03 | dropped 0/2000
+
+Saved: ../SimulationResultsMatFiles/sweep_ocdm_26.mat
+=== Echo model (Eq. 13), total echo-to-signal ratio = -30.0 dB ===
+  Target 1: R =  30 m, RCS = -10 dBsm, A = -30.3 dB, alpha = 0.0307, D =  4 samples
+  Target 2: R =  80 m, RCS =  -5 dBsm, A = -42.3 dB, alpha = 0.0077, D = 11 samples
+  Target 3: R = 150 m, RCS = -20 dBsm, A = -68.2 dB, alpha = 0.0004, D = 20 samples
+  Target 4: R = 300 m, RCS = -15 dBsm, A = -75.3 dB, alpha = 0.0002, D = 40 samples
+
+Simulating 4-QAM (FMCW-based channel estimation, echo = 1)...
+  SNR = 20 dB, BER = 1.12e-05 | dropped 0/2000
+  SNR = 25 dB, BER = 2.44e-06 | dropped 0/2000
+  SNR = 30 dB, BER = 4.88e-07 | dropped 0/2000
+
+Simulating 16-QAM (FMCW-based channel estimation, echo = 1)...
+  SNR = 20 dB, BER = 1.21e-02 | dropped 0/2000
+  SNR = 25 dB, BER = 2.03e-03 | dropped 0/2000
+  SNR = 30 dB, BER = 6.33e-04 | dropped 0/2000
+
+Saved: ../SimulationResultsMatFiles/sweep_ocdm_30.mat

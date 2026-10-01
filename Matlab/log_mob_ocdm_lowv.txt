@@ -1,0 +1,9 @@
+========== MOBILITY (Scenario 2), OCDM-FMCW, 15 kHz ==========
+fs = 20.00 MHz, N = 512, Delta_f = 39.1 kHz, frame = 73.6 us
+SNR = 25 dB, trials per point: 40000, pilots used: 5
+
+--- 4-QAM ---
+  v =   0 km/h (f_d =    0.0 Hz) | BER = 1.465e-07 | dropped 0/40000
+  v =  50 km/h (f_d =  162.0 Hz) | BER = 3.906e-07 | dropped 0/40000
+
+Saved: ../SimulationResultsMatFiles/mobility_ocdm_20db.mat

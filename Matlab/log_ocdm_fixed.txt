@@ -1,0 +1,43 @@
+=== Echo model (Eq. 13), total echo-to-signal ratio = -22.0 dB ===
+  Target 1: R =  30 m, RCS = -10 dBsm, A = -22.3 dB, alpha = 0.0771, D =  4 samples
+  Target 2: R =  80 m, RCS =  -5 dBsm, A = -34.3 dB, alpha = 0.0193, D = 11 samples
+  Target 3: R = 150 m, RCS = -20 dBsm, A = -60.2 dB, alpha = 0.0010, D = 20 samples
+  Target 4: R = 300 m, RCS = -15 dBsm, A = -67.3 dB, alpha = 0.0004, D = 40 samples
+
+Simulating 4-QAM (FMCW-based channel estimation, echo = 1)...
+  SNR =  0 dB, BER = 2.20e-01 | dropped 0/6000
+  SNR =  2 dB, BER = 1.68e-01 | dropped 0/6000
+  SNR =  4 dB, BER = 1.20e-01 | dropped 0/6000
+  SNR =  6 dB, BER = 7.84e-02 | dropped 0/6000
+  SNR =  8 dB, BER = 4.51e-02 | dropped 0/6000
+  SNR = 10 dB, BER = 2.25e-02 | dropped 0/6000
+  SNR = 12 dB, BER = 9.89e-03 | dropped 0/6000
+  SNR = 14 dB, BER = 4.02e-03 | dropped 0/6000
+  SNR = 16 dB, BER = 1.59e-03 | dropped 0/6000
+  SNR = 18 dB, BER = 7.69e-04 | dropped 0/6000
+  SNR = 20 dB, BER = 3.85e-04 | dropped 0/6000
+  SNR = 22 dB, BER = 3.01e-04 | dropped 0/6000
+  SNR = 24 dB, BER = 2.48e-04 | dropped 0/6000
+  SNR = 26 dB, BER = 2.51e-04 | dropped 0/6000
+  SNR = 28 dB, BER = 1.92e-04 | dropped 0/6000
+  SNR = 30 dB, BER = 1.79e-04 | dropped 0/6000
+
+Simulating 16-QAM (FMCW-based channel estimation, echo = 1)...
+  SNR =  0 dB, BER = 3.43e-01 | dropped 0/6000
+  SNR =  2 dB, BER = 3.04e-01 | dropped 0/6000
+  SNR =  4 dB, BER = 2.62e-01 | dropped 0/6000
+  SNR =  6 dB, BER = 2.22e-01 | dropped 0/6000
+  SNR =  8 dB, BER = 1.83e-01 | dropped 0/6000
+  SNR = 10 dB, BER = 1.46e-01 | dropped 0/6000
+  SNR = 12 dB, BER = 1.12e-01 | dropped 0/6000
+  SNR = 14 dB, BER = 8.25e-02 | dropped 0/6000
+  SNR = 16 dB, BER = 5.87e-02 | dropped 0/6000
+  SNR = 18 dB, BER = 4.09e-02 | dropped 0/6000
+  SNR = 20 dB, BER = 2.96e-02 | dropped 0/6000
+  SNR = 22 dB, BER = 2.24e-02 | dropped 0/6000
+  SNR = 24 dB, BER = 1.81e-02 | dropped 0/6000
+  SNR = 26 dB, BER = 1.57e-02 | dropped 0/6000
+  SNR = 28 dB, BER = 1.44e-02 | dropped 0/6000
+  SNR = 30 dB, BER = 1.31e-02 | dropped 0/6000
+
+Saved: ../SimulationResultsMatFiles/echo_ocdm_fixed.mat

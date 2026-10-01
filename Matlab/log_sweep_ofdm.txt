@@ -1,0 +1,38 @@
+=== Echo model (Eq. 13), total echo-to-signal ratio = -26.0 dB ===
+  Target 1: R =  30 m, RCS = -10 dBsm, A = -26.3 dB, alpha = 0.0486, D =  4 samples
+  Target 2: R =  80 m, RCS =  -5 dBsm, A = -38.3 dB, alpha = 0.0122, D = 11 samples
+  Target 3: R = 150 m, RCS = -20 dBsm, A = -64.2 dB, alpha = 0.0006, D = 20 samples
+  Target 4: R = 300 m, RCS = -15 dBsm, A = -71.3 dB, alpha = 0.0003, D = 40 samples
+
+Starting OFDM BER simulation (echo = 1)...
+
+=== 4-QAM ===
+  SNR = 20 dB | BER = 8.182e-03
+  SNR = 25 dB | BER = 4.916e-03
+  SNR = 30 dB | BER = 3.897e-03
+
+=== 16-QAM ===
+  SNR = 20 dB | BER = 3.081e-02
+  SNR = 25 dB | BER = 1.581e-02
+  SNR = 30 dB | BER = 1.387e-02
+
+Saved: ../SimulationResultsMatFiles/sweep_ofdm_26.mat
+=== Echo model (Eq. 13), total echo-to-signal ratio = -30.0 dB ===
+  Target 1: R =  30 m, RCS = -10 dBsm, A = -30.3 dB, alpha = 0.0307, D =  4 samples
+  Target 2: R =  80 m, RCS =  -5 dBsm, A = -42.3 dB, alpha = 0.0077, D = 11 samples
+  Target 3: R = 150 m, RCS = -20 dBsm, A = -68.2 dB, alpha = 0.0004, D = 20 samples
+  Target 4: R = 300 m, RCS = -15 dBsm, A = -75.3 dB, alpha = 0.0002, D = 40 samples
+
+Starting OFDM BER simulation (echo = 1)...
+
+=== 4-QAM ===
+  SNR = 20 dB | BER = 6.813e-03
+  SNR = 25 dB | BER = 3.582e-03
+  SNR = 30 dB | BER = 2.520e-03
+
+=== 16-QAM ===
+  SNR = 20 dB | BER = 2.621e-02
+  SNR = 25 dB | BER = 1.139e-02
+  SNR = 30 dB | BER = 8.574e-03
+
+Saved: ../SimulationResultsMatFiles/sweep_ofdm_30.mat

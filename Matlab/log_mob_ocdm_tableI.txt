@@ -1,0 +1,31 @@
+========== MOBILITY (Scenario 2), OCDM-FMCW, 15 kHz ==========
+fs = 20.00 MHz, N = 512, Delta_f = 39.1 kHz, frame = 73.6 us
+SNR = 25 dB, trials per point: 5000, pilots used: 5
+
+--- 4-QAM ---
+  v =   0 km/h (f_d =    0.0 Hz) | BER = 0.000e+00 | dropped 0/5000
+  v =  50 km/h (f_d =  162.0 Hz) | BER = 0.000e+00 | dropped 0/5000
+  v = 100 km/h (f_d =  324.1 Hz) | BER = 4.102e-06 | dropped 0/5000
+  v = 150 km/h (f_d =  486.1 Hz) | BER = 2.148e-06 | dropped 0/5000
+  v = 200 km/h (f_d =  648.1 Hz) | BER = 1.172e-05 | dropped 0/5000
+  v = 250 km/h (f_d =  810.2 Hz) | BER = 1.816e-05 | dropped 0/5000
+  v = 300 km/h (f_d =  972.2 Hz) | BER = 1.563e-05 | dropped 0/5000
+  v = 350 km/h (f_d = 1134.3 Hz) | BER = 3.184e-05 | dropped 0/5000
+  v = 400 km/h (f_d = 1296.3 Hz) | BER = 8.555e-05 | dropped 0/5000
+  v = 450 km/h (f_d = 1458.3 Hz) | BER = 1.076e-04 | dropped 0/5000
+  v = 500 km/h (f_d = 1620.4 Hz) | BER = 2.559e-04 | dropped 0/5000
+
+--- 16-QAM ---
+  v =   0 km/h (f_d =    0.0 Hz) | BER = 9.686e-04 | dropped 0/5000
+  v =  50 km/h (f_d =  162.0 Hz) | BER = 9.165e-04 | dropped 0/5000
+  v = 100 km/h (f_d =  324.1 Hz) | BER = 1.117e-03 | dropped 0/5000
+  v = 150 km/h (f_d =  486.1 Hz) | BER = 1.392e-03 | dropped 0/5000
+  v = 200 km/h (f_d =  648.1 Hz) | BER = 1.937e-03 | dropped 0/5000
+  v = 250 km/h (f_d =  810.2 Hz) | BER = 2.563e-03 | dropped 0/5000
+  v = 300 km/h (f_d =  972.2 Hz) | BER = 3.640e-03 | dropped 0/5000
+  v = 350 km/h (f_d = 1134.3 Hz) | BER = 4.498e-03 | dropped 0/5000
+  v = 400 km/h (f_d = 1296.3 Hz) | BER = 5.462e-03 | dropped 0/5000
+  v = 450 km/h (f_d = 1458.3 Hz) | BER = 7.141e-03 | dropped 0/5000
+  v = 500 km/h (f_d = 1620.4 Hz) | BER = 8.656e-03 | dropped 0/5000
+
+Saved: ../SimulationResultsMatFiles/mobility_ocdm_20db.mat

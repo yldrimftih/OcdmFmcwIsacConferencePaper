@@ -33,7 +33,7 @@
 \renewcommand{\thesubfigure}{(\alph{subfigure})}
 \captionsetup[subfigure]{labelformat=simple}
 
-
+\def\IEEEbibitemsep{-1pt plus .5pt}
 \begin{document}
 
     \title{OCDM-FMCW: A Dual-Functional Waveform Design for High-Mobility ISAC Networks}
@@ -173,9 +173,9 @@
             \begin{equation}
                 \hat{\mathbf{t}}_{\text{Payload}} = \mathbf{W}_{\text{MMSE}} \mathbf{F}_N \mathbf{r}_{\text{Payload}}
             \end{equation}
-            where $\mathbf{W}_{\text{MMSE}} \in \mathbb{C}^{N \times N}$ is the diagonal MMSE weight matrix, whose $k$-th diagonal element is given by $\mathbf{W}_{\text{MMSE}}(k,k) = \frac{\hat{\mathbf{h}}^*(k)}{|\hat{\mathbf{h}}(k)|^2 + \sigma_\text{w}^2}$, and $\mathbf{F}_N \in \mathbb{C}^{N \times N}$ is the FFT matrix. The equalized sequence $\hat{\mathbf{t}}_{\text{Payload}}$ is then processed through the discrete Fresnel transform (DFnT) and IFFT blocks to recover the data symbols. The $\mathcal{M}$-QAM modulated symbol estimate $\hat{\mathbf{u}} \in \mathbb{C}^{N \times 1}$ is obtained as:
+            where $\mathbf{W}_{\text{MMSE}} \in \mathbb{C}^{N \times N}$ is the diagonal MMSE weight matrix, whose $k$-th diagonal element is given by $\mathbf{W}_{\text{MMSE}}(k,k) = \frac{\hat{\mathbf{h}}^*(k)}{|\hat{\mathbf{h}}(k)|^2 + \sigma_\text{w}^2}$, and $\mathbf{F}_N \in \mathbb{C}^{N \times N}$ is the FFT matrix. The equalized sequence $\hat{\mathbf{t}}_{\text{Payload}}$ is then processed through the IFFT and discrete Fresnel transform (DFnT) blocks to recover the data symbols. The $\mathcal{M}$-QAM modulated symbol estimate $\hat{\mathbf{u}} \in \mathbb{C}^{N \times 1}$ is obtained as:
             \begin{equation}
-                \hat{\mathbf{u}} = \mathbf{F}_N^{-1} \boldsymbol{\Theta}_2 \mathbf{F}_N \boldsymbol{\Theta}_1 \hat{\mathbf{t}}_{\text{Payload}}
+                \hat{\mathbf{u}} = \boldsymbol{\Theta}_2 \mathbf{F}_N \boldsymbol{\Theta}_1 \mathbf{F}_N^{-1} \hat{\mathbf{t}}_{\text{Payload}}
             \end{equation}
             Finally, $\hat{\mathbf{u}}$ undergoes parallel-to-serial (P/S) conversion and QAM demapping to reconstruct the bit stream.
 
@@ -219,7 +219,7 @@
 
     \section{Simulation Results}
         In this section, the communication and sensing performance of the proposed OCDM-FMCW waveform is evaluated via computer simulations. 
-        The evaluation begins with a conventional comparison between OFDM and OCDM to establish a baseline for our proposed OCDM-based design. Throughout the simulations, the environment is modeled using a 4-tap Rayleigh fading channel with a typical urban power delay profile, following 5G NR specifications \cite{3gpp_tr_38_901}. For sensing, the BS is equipped with an 8-element uniform linear array (ULA) with half-wavelength inter-element spacing.
+        The evaluation begins with a conventional comparison between OFDM and OCDM to establish a baseline for our proposed OCDM-based design. Throughout the simulations, the environment is modeled using a 4-tap Rayleigh fading channel with a typical urban power delay profile, following 5G NR specifications \cite{3gpp_tr_38_901}. For sensing, the BS is equipped with an 8-element uniform linear array (ULA) with half-wavelength inter-element spacing, and the sensing processing uses only the pilot subcarriers of OFDM and the FMCW block of OCDM-FMCW.
         The complete set of computer simulation parameters is summarized in Table \ref{tab:sim_params}.
 
         \begin{table}[t!]
