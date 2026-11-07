@@ -1,0 +1,260 @@
+% beamerthemeIEEE.sty
+% LaTeX/Beamer reproduction of the IEEE Corporate Presentation template
+% (Blue Version). Geometry, palette and typography are taken from
+% IEEE-Presentation-Template-Blue-Version.pptx:
+%   slide 10 x 5.625 in (16:9), Arial, title 28 pt at (0.22, 0.27) in,
+%   body 18 pt at (0.22, 1.05) in, footer band y = 5.08 in, h = 0.55 in,
+%   IEEE master brand bottom right, slide number bottom left.
+%
+% The IEEE master brand (figures/ieee-logo.png) is used unmodified, as the
+% template requires.
+%
+% Usage:  \documentclass[aspectratio=169]{beamer}
+%         \usepackage{beamerthemeIEEE}
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeIEEE}[2026/11/07 IEEE corporate presentation theme]
+
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+
+%% ---------------------------------------------------------------- palette
+\definecolor{IEEEblue}      {HTML}{00629B}   % IEEE blue  (dk2)
+\definecolor{IEEEnavy}      {HTML}{002855}   % dark navy  (accent1)
+\definecolor{IEEEcyan}      {HTML}{00B5E2}   % light blue (accent2)
+\definecolor{IEEEteal}      {HTML}{007377}   % teal       (accent3)
+\definecolor{IEEEaqua}      {HTML}{009CA6}   % aqua       (accent4)
+\definecolor{IEEEmaroon}    {HTML}{861F41}   % maroon     (accent5)
+\definecolor{IEEEamber}     {HTML}{FFA300}   % amber      (accent6)
+\definecolor{IEEEgrey}      {HTML}{E3E4E5}   % light grey (lt2)
+\definecolor{IEEEdarkgrey}  {HTML}{53565A}
+
+%% ----------------------------------------------------------------- fonts
+% The template uses Arial. Under pdfLaTeX we fall back to Helvetica, which
+% is metrically compatible. Compile with XeLaTeX or LuaLaTeX and pass the
+% [truearial] option to use Arial itself.
+\newif\ifIEEEtruearial
+\DeclareOption{truearial}{\IEEEtruearialtrue}
+\ProcessOptions\relax
+
+\ifIEEEtruearial
+  \RequirePackage{fontspec}
+  \setsansfont{Arial}
+\else
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage[scaled]{helvet}
+\fi
+\renewcommand{\familydefault}{\sfdefault}
+
+%% ------------------------------------------------------------- dimensions
+% Real length registers, derived from the paper size so the theme follows
+% any 16:9 slide, and set once the class has fixed \paperwidth.
+\newlength{\IEEEmargin}   % 0.22 in of 10 in
+\newlength{\IEEEbandh}    % band height, 0.55 in of 5.625 in
+\newlength{\IEEEtitley}   % title top,   0.27 in
+\newlength{\IEEElogow}    % logo width,  0.84 in
+
+\AtBeginDocument{%
+  \setlength{\IEEEmargin} {0.022\paperwidth}%
+  \setlength{\IEEEbandh}  {0.098\paperheight}%
+  \setlength{\IEEEtitley} {0.048\paperheight}%
+  \setlength{\IEEElogow}  {0.084\paperwidth}%
+  \setbeamersize{text margin left=\IEEEmargin, text margin right=\IEEEmargin}%
+}
+
+%% -------------------------------------------------------------- structure
+\setbeamercolor{normal text}       {fg=black,    bg=white}
+\setbeamercolor{structure}         {fg=IEEEblue}
+\setbeamercolor{frametitle}        {fg=IEEEnavy, bg=}
+\setbeamercolor{title}             {fg=white}
+\setbeamercolor{subtitle}          {fg=IEEEgrey}
+\setbeamercolor{author}            {fg=white}
+\setbeamercolor{institute}         {fg=IEEEgrey}
+\setbeamercolor{date}              {fg=IEEEgrey}
+\setbeamercolor{itemize item}      {fg=IEEEblue}
+\setbeamercolor{itemize subitem}   {fg=IEEEcyan}
+\setbeamercolor{itemize subsubitem}{fg=IEEEteal}
+\setbeamercolor{enumerate item}    {fg=IEEEblue}
+\setbeamercolor{block title}       {fg=white,    bg=IEEEblue}
+\setbeamercolor{block body}        {fg=black,    bg=IEEEgrey}
+\setbeamercolor{alerted text}      {fg=IEEEmaroon}
+\setbeamercolor{caption name}      {fg=IEEEblue}
+
+\setbeamerfont{frametitle} {size=\large, series=\bfseries}
+\setbeamerfont{title}      {size=\LARGE, series=\bfseries}
+\setbeamerfont{subtitle}   {size=\normalsize}
+\setbeamerfont{author}     {size=\small}
+\setbeamerfont{institute}  {size=\footnotesize}
+\setbeamerfont{date}       {size=\footnotesize}
+\setbeamerfont{footline}   {size=\tiny}
+\setbeamerfont{caption}    {size=\scriptsize}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}      {\raisebox{0.15ex}{\footnotesize$\blacksquare$}}
+\setbeamertemplate{itemize subitem}   {\raisebox{0.15ex}{\scriptsize$\blacksquare$}}
+\setbeamertemplate{itemize subsubitem}{\textendash}
+\setbeamertemplate{caption}[numbered]
+
+%% ------------------------------------------------------- the footer band
+% A full-width band with a chamfer at its top-right corner, as in the
+% template artwork.
+\newcommand{\IEEEband}[1]{%
+  \begin{tikzpicture}[overlay, remember picture]
+    \fill[#1]
+      (current page.south west) --
+      (current page.south east) --
+      ($(current page.south east)+(0,\IEEEbandh)$) --
+      ($(current page.south east)+(-\IEEEbandh,\IEEEbandh)$) --
+      ($(current page.south east)+(-2\IEEEbandh,0.5\IEEEbandh)$) --
+      ($(current page.south west)+(0,0.5\IEEEbandh)$) -- cycle;
+  \end{tikzpicture}%
+}
+
+\setbeamertemplate{background}{%
+  \ifnum\thepage=1\relax\else\IEEEband{IEEEgrey}\fi%
+}
+
+%% ------------------------------------------------------------- frametitle
+\setbeamertemplate{frametitle}{%
+  \vskip\IEEEtitley%
+  \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle%
+  \\[0.4ex]{\color{IEEEcyan}\rule{0.10\paperwidth}{1.6pt}}%
+}
+
+%% --------------------------------------------------------------- footline
+\setbeamertemplate{footline}{%
+  \ifnum\thepage=1\relax\else%
+    \leavevmode%
+    \hbox to \paperwidth{%
+      \hskip\IEEEmargin%
+      \usebeamerfont{footline}\color{IEEEdarkgrey}\insertframenumber%
+      \hfill%
+      \raisebox{-0.3ex}{\includegraphics[width=\IEEElogow]{figures/ieee-logo}}%
+      \hskip\IEEEmargin%
+    }%
+    \vskip0.022\paperheight%
+  \fi%
+}
+
+%% ------------------------------------------------------------- title page
+% Reproduces the "Title Slide" layout: full-bleed navy field, IEEE brand
+% top left, title block lower left. Pass an image to \IEEEtitlegraphic to
+% reproduce the "Title Slide - Large Image" variant.
+\def\IEEEtitlebackground{}
+\newcommand{\IEEEtitlegraphic}[1]{\def\IEEEtitlebackground{#1}}
+
+% Affiliation logos for the top right of the title slide. The title field is
+% dark, so these must be the white (reversed) variant of each mark, exactly
+% as the IEEE master brand is here.
+%   \IEEEtitlelogos{\IEEElogobox{<height>}{<file>}\hspace{..}\IEEElogobox..}
+\def\IEEEtitlelogolist{}
+\newcommand{\IEEEtitlelogos}[1]{\def\IEEEtitlelogolist{#1}}
+
+% The template's own cover is left aligned, with the title box at a fixed
+% offset from the left edge. \IEEEtitlecentered switches the whole cover to a
+% single centre axis -- master brand, title, rule, authors and affiliation
+% logos together. Centring only the title would leave two competing axes.
+\newif\ifIEEEtitlecenter
+\newcommand{\IEEEtitlecentered}{\IEEEtitlecentertrue}
+% Vertically centred image, so marks of different proportions line up on a
+% common optical axis instead of on their baselines.
+\newcommand{\IEEElogobox}[2]{\raisebox{-0.5\height}{\includegraphics[height=#1]{#2}}}
+% Hairline between two marks, so a bare symbol and a wordmark do not read as
+% one lockup.
+\newcommand{\IEEElogosep}{%
+  \hspace{0.016\paperwidth}%
+  \raisebox{-0.5\height}{\color{white!40!IEEEnavy}\rule{0.6pt}{0.070\paperheight}}%
+  \hspace{0.016\paperwidth}}
+
+\newcommand{\IEEE@titlebody}{%
+  {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+  \vskip0.6ex
+  {\color{IEEEcyan}\rule{0.10\paperwidth}{1.6pt}}\par
+  \vskip1.2ex
+  \ifx\insertsubtitle\@empty\else
+    {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}
+    \vskip1.4ex
+  \fi
+  {\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par}
+  \vskip0.4ex
+  {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute\par}
+  \vskip0.8ex
+  {\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate\par}%
+}
+
+\defbeamertemplate*{title page}{IEEE}[1][]{%
+  \begin{tikzpicture}[overlay, remember picture]
+    \fill[IEEEnavy] (current page.north west) rectangle (current page.south east);
+    \ifx\IEEEtitlebackground\empty\else
+      \node[anchor=east, inner sep=0] at (current page.east)
+        {\includegraphics[height=\paperheight]{\IEEEtitlebackground}};
+      \fill[IEEEnavy, opacity=0.86]
+        (current page.north west) rectangle
+        ($(current page.south west)+(0.62\paperwidth,0)$);
+    \fi
+    \ifIEEEtitlecenter
+      \node[anchor=north, inner sep=0]
+        at ($(current page.north)+(0,-0.09\paperheight)$)
+        {\includegraphics[width=0.13\paperwidth]{figures/ieee-logo-white}};
+    \else
+      \node[anchor=north west, inner sep=0]
+        at ($(current page.north west)+(\IEEEmargin,-0.09\paperheight)$)
+        {\includegraphics[width=0.13\paperwidth]{figures/ieee-logo-white}};
+    \fi
+    \ifx\IEEEtitlelogolist\empty\else
+      \ifIEEEtitlecenter
+        \node[anchor=south, inner sep=0]
+          at ($(current page.south)+(0,0.115\paperheight)$)
+          {\IEEEtitlelogolist};
+      \else
+        \node[anchor=south west, inner sep=0]
+          at ($(current page.south west)+(\IEEEmargin,0.115\paperheight)$)
+          {\IEEEtitlelogolist};
+      \fi
+    \fi
+  \end{tikzpicture}%
+  \vfill
+  \ifIEEEtitlecenter
+    \centerline{\begin{minipage}{0.80\paperwidth}\centering\IEEE@titlebody\end{minipage}}%
+  \else
+    \begin{minipage}{0.60\paperwidth}\raggedright\IEEE@titlebody\end{minipage}%
+  \fi
+  \vfill
+}
+
+%% ----------------------------------------------------------- divider slide
+% Reproduces the "Divider Slide - Gradient" layout.
+% \IEEEdivider[subtitle]{title}
+\newcommand{\IEEEdivider}[2][]{%
+  \begingroup
+  \setbeamertemplate{background}{%
+    \begin{tikzpicture}[overlay, remember picture]
+      \shade[left color=IEEEnavy, right color=IEEEblue]
+        (current page.north west) rectangle (current page.south east);
+    \end{tikzpicture}%
+  }%
+  \setbeamertemplate{footline}{}%
+  \begin{frame}[plain]
+    \vfill
+    \begin{minipage}{0.86\paperwidth}
+      \raggedright
+      {\usebeamerfont{title}\color{white}#2\par}
+      \vskip0.6ex
+      {\color{IEEEcyan}\rule{0.10\paperwidth}{1.6pt}}\par
+      \ifx\relax#1\relax\else
+        \vskip1.2ex{\normalsize\color{IEEEgrey}#1\par}
+      \fi
+    \end{minipage}
+    \vfill
+  \end{frame}
+  \endgroup
+}
+
+%% ----------------------------------------------------- title and two cols
+% Reproduces the "Title and Two Columns" layout.
+\newenvironment{IEEEtwocolumns}[1][0.48]
+  {\begin{columns}[T,onlytextwidth]\begin{column}{#1\textwidth}}
+  {\end{column}\end{columns}}
+\newcommand{\IEEEnextcolumn}[1][0.48]{\end{column}\hfill\begin{column}{#1\textwidth}}
+
+\endinput
