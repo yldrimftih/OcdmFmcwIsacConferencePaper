@@ -1,0 +1,150 @@
+%% ------------------------------------------------------------------
+%%  Resource-grid view of the frame, drawn in the time-frequency plane.
+%%
+%%  Two panels, both 10.7 cm wide, so the frames can be compared block by
+%%  block. The numbers are drawing lengths in centimetres, not sample
+%%  counts. The only ratio that is faithful is CP to block, which follows
+%%  the CP factor of 1/4 used in the paper.
+%%
+%%  Panel (a) is a conventional OFDM grid, where a resource element is one
+%%  subcarrier in one symbol and the comb pilots occupy every eighth row.
+%%  Panel (b) is the proposed frame. Nothing in the OCDM payload is a
+%%  localized cell, because every chirp sweeps the whole band over the
+%%  whole block, so the payload is drawn as the chirp family itself.
+%% ------------------------------------------------------------------
+
+\usetikzlibrary{decorations.pathreplacing, patterns}
+
+\tikzset{
+  rgedge/.style  = {draw=IEEEnavy!70, line width=0.3pt},
+  rgcp/.style    = {pattern=north east lines, pattern color=IEEEnavy!45},
+  rgrow/.style   = {draw=white, line width=0.18pt, opacity=0.40},
+  rgbrace/.style = {decorate, decoration={brace, mirror, amplitude=3pt,
+                    raise=1.5pt}, draw=IEEEdarkgrey, line width=0.45pt},
+  rgtxt/.style   = {font=\scriptsize, text=IEEEdarkgrey, inner sep=1pt},
+  rgin/.style    = {font=\scriptsize, text=white, inner sep=1pt},
+  rgaxis/.style  = {draw=IEEEdarkgrey, line width=0.4pt, -latex},
+}
+
+% band height and the number of rows standing for the 512 subcarriers
+\def\rgh{2.00}
+\def\rgn{16}
+
+%% --- OFDM comb-pilot grid, not used on any slide at the moment ---
+\newcommand{\rgOFDM}{%
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \def\rgcpw{0.535}   % CP, one quarter of the symbol
+  \def\rgsym{2.14}    % OFDM symbol
+  \foreach \i in {0,1,2,3} {
+    \pgfmathsetmacro{\xa}{\i*(\rgcpw+\rgsym)}
+    \pgfmathsetmacro{\xb}{\xa+\rgcpw}
+    \pgfmathsetmacro{\xc}{\xb+\rgsym}
+    % cyclic prefix
+    \fill[IEEEgrey] (\xa,0) rectangle (\xb,\rgh);
+    \fill[rgcp]     (\xa,0) rectangle (\xb,\rgh);
+    \draw[rgedge]   (\xa,0) rectangle (\xb,\rgh);
+    % data symbol
+    \fill[IEEEnavy!85] (\xb,0) rectangle (\xc,\rgh);
+    % comb pilots on every eighth subcarrier
+    \foreach \r in {2,10} {
+      \pgfmathsetmacro{\ya}{\r*\rgh/\rgn}
+      \pgfmathsetmacro{\yb}{(\r+1)*\rgh/\rgn}
+      \fill[IEEEcyan] (\xb,\ya) rectangle (\xc,\yb);
+    }
+    % resource elements
+    \foreach \r in {1,...,15} {
+      \pgfmathsetmacro{\ya}{\r*\rgh/\rgn}
+      \draw[rgrow] (\xb,\ya) -- (\xc,\ya);
+    }
+    \draw[rgedge] (\xb,0) rectangle (\xc,\rgh);
+  }
+  % axes
+  \draw[rgaxis] (-0.18,0) -- (-0.18,\rgh);
+  \node[rgtxt, rotate=90, anchor=south] at (-0.30,0.5*\rgh) {frequency};
+  % braces on the first symbol only
+  \draw[rgbrace] (0,-0.05) -- (0.535,-0.05);
+  \node[rgtxt, anchor=north] at (0.27,-0.22) {CP};
+  \draw[rgbrace] (0.535,-0.05) -- (2.675,-0.05);
+  \node[rgtxt, anchor=north] at (1.60,-0.22) {one OFDM symbol};
+  \draw[rgaxis] (6.0,-0.30) -- (10.7,-0.30);
+  \node[rgtxt, anchor=north] at (8.35,-0.36) {time};
+\end{tikzpicture}}
+
+%% ------------------------- resource grid of the proposed OCDM-FMCW frame
+\newcommand{\rgOCDMFMCW}{%
+\begin{tikzpicture}[x=1.23cm, y=1cm]
+  \def\rgzc{1.20}     % ZC preamble
+  \def\rgcpf{0.50}    % CP of the FMCW block
+  \def\rgfm{2.00}     % FMCW block
+  \def\rgcpp{1.40}    % CP of the payload
+  \def\rgpay{5.60}    % OCDM payload
+  \pgfmathsetmacro{\xA}{\rgzc}                 % start of the FMCW CP
+  \pgfmathsetmacro{\xB}{\xA+\rgcpf}            % start of the FMCW sweep
+  \pgfmathsetmacro{\xC}{\xB+\rgfm}             % start of the payload CP
+  \pgfmathsetmacro{\xD}{\xC+\rgcpp}            % start of the payload
+  \pgfmathsetmacro{\xE}{\xD+\rgpay}            % end of the frame
+
+  % ZC synchronization preamble, full band
+  \fill[IEEEteal!85] (0,0) rectangle (\rgzc,\rgh);
+  \node[rgin, rotate=90] at (0.5*\rgzc,0.5*\rgh) {ZC preamble};
+
+  % FMCW block, a single chirp sweeping the whole band
+  \fill[IEEEamber!30] (\xA,0) rectangle (\xC,\rgh);
+  \fill[rgcp]         (\xA,0) rectangle (\xB,\rgh);
+  \begin{scope}
+    \clip (\xA,0) rectangle (\xC,\rgh);
+    \draw[IEEEamber!90!black, line width=1.1pt] (\xB,0) -- (\xC,\rgh);
+    \draw[IEEEamber!90!black, line width=1.1pt] (\xB-\rgfm,0) -- (\xB,\rgh);
+  \end{scope}
+  \draw[rgedge] (\xA,0) rectangle (\xC,\rgh);
+  \draw[rgedge] (\xB,0) -- (\xB,\rgh);
+
+  % OCDM payload, the full chirp family with its own CP
+  \fill[IEEEnavy!85] (\xC,0) rectangle (\xE,\rgh);
+  \begin{scope}
+    \clip (\xC,0) rectangle (\xE,\rgh);
+    \foreach \k in {0,...,19} {
+      \pgfmathsetmacro{\xs}{\xD-\rgpay-\rgcpp+\k*\rgpay/8}
+      \draw[IEEEcyan, line width=0.8pt] (\xs,0) -- (\xs+\rgpay,\rgh);
+    }
+  \end{scope}
+  \fill[rgcp]   (\xC,0) rectangle (\xD,\rgh);
+  \draw[rgedge] (\xC,0) rectangle (\xE,\rgh);
+  \draw[rgedge] (\xD,0) -- (\xD,\rgh);
+
+  % axes
+  \draw[rgaxis] (-0.18,0) -- (-0.18,\rgh);
+  \node[rgtxt, rotate=90, anchor=south] at (-0.34,0.5*\rgh) {frequency};
+
+  % block lengths, exactly as the frame is defined in the paper
+  \draw[rgbrace] (0,-0.05) -- (\rgzc,-0.05);
+  \node[rgtxt, anchor=north] at (0.5*\rgzc,-0.22) {$N_z$};
+  \draw[rgbrace] (\xA,-0.05) -- (\xC,-0.05);
+  \node[rgtxt, anchor=north] at (0.5*\xA+0.5*\xC,-0.22)
+    {$\mathbf{t}_{\mathrm{FMCW}}$, $N_F+N_{CP}^{F}$};
+  \draw[rgbrace] (\xC,-0.05) -- (\xE,-0.05);
+  \node[rgtxt, anchor=north] at (0.5*\xC+0.5*\xE,-0.22)
+    {$\mathbf{t}_{\mathrm{Payload}}$, $N+N_{CP}^{P}$};
+  \draw[rgaxis] (6.4,-0.72) -- (10.7,-0.72);
+  \node[rgtxt, anchor=north] at (8.55,-0.78) {time};
+\end{tikzpicture}}
+
+%% ------------------------------------------------------------------ legend
+\newcommand{\rglegenditem}[2]{%
+  \tikz[baseline=-0.5ex]{\fill[#1] (0,0) rectangle (0.30,0.18);}%
+  \hspace{0.3em}#2}
+
+\newcommand{\rglegend}{%
+  {\scriptsize\color{IEEEdarkgrey}
+   \rglegenditem{IEEEteal!85}{ZC synchronization}\hspace{1.4em}
+   \tikz[baseline=-0.5ex]{\fill[IEEEamber!30] (0,0) rectangle (0.30,0.18);
+     \draw[IEEEamber!90!black, line width=0.7pt] (0.02,0.02) -- (0.28,0.16);}%
+   \hspace{0.3em}FMCW sensing chirp\hspace{1.4em}
+   \tikz[baseline=-0.5ex]{\fill[IEEEnavy!85] (0,0) rectangle (0.30,0.18);
+     \begin{scope}\clip (0,0) rectangle (0.30,0.18);
+       \draw[IEEEcyan, line width=0.6pt] (-0.06,0) -- (0.14,0.18);
+       \draw[IEEEcyan, line width=0.6pt] (0.10,0) -- (0.30,0.18);
+     \end{scope}}%
+   \hspace{0.3em}OCDM payload chirps\hspace{1.4em}
+   \tikz[baseline=-0.5ex]{\fill[IEEEgrey] (0,0) rectangle (0.30,0.18);
+     \fill[rgcp] (0,0) rectangle (0.30,0.18);}\hspace{0.3em}cyclic prefix}}

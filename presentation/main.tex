@@ -13,12 +13,15 @@
 
 \graphicspath{{figures/}}
 
+% resource-grid drawing of the frame
+\input{figures/resourcegrid}
+
 % compact bibliography for the references slide
 \renewcommand*{\bibfont}{\scriptsize}
 
 \title{OCDM-FMCW: A Dual-Functional Waveform Design for High-Mobility ISAC Networks}
 \author{Fatih Yildirim \and Zehra Yigit \and Ertugrul Basar}
-\institute{Communications Research and Innovation Laboratory (CoreLab)\\Ko\c{c} University, Istanbul, T\"urkiye}
+\institute{Communications Research and Innovation Laboratory (CoreLab)\\Koc University, Istanbul, T\"urkiye}
 \date{November 17, 2026}
 
 % Uncomment to use the "Title Slide - Large Image" variant:
@@ -52,187 +55,156 @@
 %% -------------------------------------------------------------- outline
 \begin{frame}{Outline}
   \begin{IEEEtwocolumns}
-    \begin{enumerate}
-      \item Motivation
-      \item OCDM and the Fresnel transform
-      \item Proposed OCDM-FMCW frame
-    \end{enumerate}
+    \tableofcontents[hideallsubsections,sections={1-6}]
     \IEEEnextcolumn
-    \begin{enumerate}
-      \setcounter{enumi}{3}
-      \item Communication results
-      \item Sensing results
-      \item Conclusion
-    \end{enumerate}
+    \tableofcontents[hideallsubsections,sections={7-13}]
   \end{IEEEtwocolumns}
 \end{frame}
-
-\IEEEdivider[Why integrated sensing and communication needs a new waveform]{Motivation}
 
 %% ----------------------------------------------------------- motivation
-\begin{frame}{Integrated sensing and communication in 6G}
-  \begin{IEEEtwocolumns}[0.52]
-    \begin{itemize}
-      \item A monostatic base station serves user equipment while sensing
-            unmanned aerial vehicles from the reflected echoes.
-      \item One aperture, one spectrum, one waveform: hardware and spectral
-            efficiency, at the price of \alert{mutual interference}.
-      \item Target scenario: urban, high mobility, up to 500\,km/h at
-            $f_c = 3.5$\,GHz.
-    \end{itemize}
-    \IEEEnextcolumn[0.44]
-    \centering
-    \includegraphics[width=\linewidth]{proposed-scenario.pdf}
-  \end{IEEEtwocolumns}
-\end{frame}
+\section{Motivation}
+  \begin{frame}{Motivation}
+    \begin{IEEEtwocolumns}[0.52]
+      \begin{itemize}
+        \item The 3GPP has identified integrated sensing and communication (ISAC) as one of the key features of 6G~\cite{3gpp_tr_22_837}.
+        \item In the same document, 3GPP has emphasized the importance of sensing unmanned aerial vehicles (UAVs) in the 6G context.
+      \end{itemize}
+      \IEEEnextcolumn[0.44]
+        \centering
+        \includegraphics[width=\linewidth]{proposed-scenario.pdf}
+    \end{IEEEtwocolumns}
+  \end{frame}
 
-\begin{frame}{Two limitations of OFDM in this setting}
-  \begin{block}{1. Doppler sensitivity}
-    Doppler shifts destroy subcarrier orthogonality and produce
-    inter-carrier interference~\cite{Doppler_Weakness_OFDM, ofdm_drawbacks}.
-    At 3.5\,GHz and 500\,km/h the Doppler shift reaches $\approx 1.6$\,kHz,
-    a significant fraction of a 15\,kHz subcarrier spacing.
-  \end{block}
-  \vskip0.6ex
-  \begin{block}{2. No frequency diversity}
-    Each OFDM symbol occupies a single subcarrier, so a symbol is lost
-    whenever that subcarrier falls into a deep fade. The diversity order
-    stays at one however many resolvable paths the channel provides.
-    Under a sensing echo this produces an irreducible error
-    floor~\cite{ofdm_echo_weakness_paper, ofdm_echo_weakness_book}.
-  \end{block}
-\end{frame}
+  \begin{frame}{Limitations}
 
-\IEEEdivider[Chirp-based multiplexing and the proposed frame]{Waveform Design}
+    OFDM has 2 major weaknesses in the context of ISAC:
+
+    \begin{enumerate}
+      \item Dopple shift
+        \begin{itemize}
+          \item Doppler shift destroies subcarrier orthogonality and produce inter-carrier interference (ICI)~\cite{Doppler_Weakness_OFDM, ofdm_drawbacks}. 
+        \end{itemize}
+      
+      \item Interference
+        \begin{itemize}
+          \item For a monostatic radar setup, echoed signals from the environment cause an irreducible error floor~\cite{ofdm_echo_weakness_paper, ofdm_echo_weakness_book}.
+        \end{itemize}
+    \end{enumerate}
+  \end{frame}
+
+\IEEEdivider[How can we address these limitations and improve the sensing performance at the same time?]{Waveform Design}
 
 %% --------------------------------------------------------------- OCDM
-\begin{frame}{OCDM: multiplexing on orthogonal chirps}
-  \begin{IEEEtwocolumns}[0.56]
+\section{OCDM}
+  \begin{frame}{OCDM: Orthogonal Chirp Division Multiplexing}
+    \begin{IEEEtwocolumns}[0.56]
+      \begin{itemize}
+        \item OCDM multiplexes symbols on a bank of orthogonal chirps through the discrete Fresnel transform (IDFnT)~\cite{ocdm_reference_paper}.
+        \item Every symbol is spread over the entire bandwidth, so we get second-order diversity.
+      \end{itemize}
+      \IEEEnextcolumn[0.40]
+      \vskip2ex
+      \[
+        \bm{\Phi} = \bm{\Theta}_2^H \mathbf{F}_N^{-1} \bm{\Theta}_1^H \mathbf{u}
+      \]
+      \centering\footnotesize $\bm{\Theta}_2^H$ and $\bm{\Theta}_1^H$ are the Hermitian transposes of the diagonal matrices holding the quadratic phase sequences.
+    \end{IEEEtwocolumns}
+  \end{frame}
+
+  \begin{frame}{FMCW}
     \begin{itemize}
-      \item OCDM multiplexes symbols on a bank of orthogonal chirps through
-            the discrete Fresnel transform (DFnT)~\cite{ocdm_reference_paper}.
-      \item Every symbol is spread over the \alert{entire bandwidth}, so each
-            one sees the average of the channel instead of a single
-            subcarrier.
-      \item The DFnT is unitary, so the receiver keeps the one-tap
-            frequency-domain equalization of OFDM.
+      \item Frequency modulated continuous wave (FMCW) is a well-known radar waveform that sweeps the frequency linearly over time.
+      \item So that we can use the same waveform for both communication and sensing. 
+      \item Activating a \alert{single} Fresnel index in the OCDM modulator yields a pure, unmodulated linear chirp. 
     \end{itemize}
-    \IEEEnextcolumn[0.40]
-    \begin{align*}
-      \bm{\Phi} &= \bm{\Theta}_2 \mathbf{F}_N \bm{\Theta}_1\\[0.6ex]
-      \Theta_1(n,n) &= e^{-j\frac{\pi}{4}} e^{j\frac{\pi}{N}n^2}\\[0.4ex]
-      \Theta_2(k,k) &= e^{j\frac{\pi}{N}k^2}
-    \end{align*}
-    \centering\footnotesize ($N$ even)
-  \end{IEEEtwocolumns}
-\end{frame}
+  \end{frame}
 
-\begin{frame}{FMCW from the same modulator}
-  \begin{itemize}
-    \item Activating a \alert{single} Fresnel index $m_r$ in the OCDM
-          modulator yields a pure, unmodulated linear chirp:
-  \end{itemize}
-  \vskip0.4ex
-  \[
-    t_{\mathrm{FMCW}}(q) = \Theta_1^{*}(q,q)\,\Theta_2^{*}(m_r,m_r)\,
-                           e^{-j\frac{2\pi}{N_F} q m_r}
-  \]
-  \vskip0.4ex
-  \begin{itemize}
-    \item Same hardware produces both the communication waveform and the
-          radar waveform~\cite{ofdm_fmcw, channel_estimation_using_fmcw}.
-    \item The chirp is \alert{data independent} and \alert{constant envelope},
-          so its ambiguity function is fixed and known.
-  \end{itemize}
-\end{frame}
+  \begin{frame}{Proposed Frame Structure}
+    \centering
+    \vskip0.5ex
+    \rgOCDMFMCW
+    \vskip1.0ex
+    \rglegend
+    \begin{itemize}
+      \item Our goal is to send OCDM-modulated data symbols with FMCW.
+      \item Time domain division approach is used to prevent interference between the two waveforms.
+    \end{itemize}
+  \end{frame}
 
-\begin{frame}{Proposed frame and transceiver}
-  \centering
-  \includegraphics[width=0.95\linewidth]{transceiver.pdf}
-  \vskip0.8ex
-  \begin{minipage}{0.95\linewidth}\footnotesize
-    The FMCW block serves twice: as the radar waveform, accumulated over
-    consecutive frames for Doppler processing, and as the pilot used to
-    equalize the OCDM payload. The communication link therefore carries no
-    pilot overhead of its own.
-  \end{minipage}
-\end{frame}
-
-\IEEEdivider[Bit error rate under echo interference and mobility]{Communication Results}
+  \begin{frame}{Proposed Transceiver}
+    \centering
+    \includegraphics[width=1\linewidth]{transceiver.pdf}
+    \vskip1.8ex
+    \begin{minipage}{0.95\linewidth}\footnotesize
+      The FMCW block is used for two purposes, 
+      \begin{enumerate}
+        \item as the radar waveform, accumulated over consecutive frames for Doppler processing,
+        \item and as the pilot used to equalize the OCDM payload. The communication link therefore carries no pilot overhead of its own.
+      \end{enumerate}
+    \end{minipage}
+  \end{frame}
 
 %% ----------------------------------------------- communication results
-\begin{frame}{Simulation setup}
-  \begin{IEEEtwocolumns}[0.54]
-    \footnotesize
-    \begin{tabular}{@{}ll@{}}
-      \toprule
-      \textbf{Parameter} & \textbf{Value}\\
-      \midrule
-      Carrier frequency      & 3.5\,GHz\\
-      Bandwidth              & 20\,MHz\\
-      Subcarriers / chirps   & 512\\
-      CP factor              & 1/4\\
-      Pilot ratio (OFDM)     & Comb, 12.5\%\\
-      Sensing array          & ULA, 8 elements\\
-      \midrule
-      Path delays            & 0 / 200 / 500 / 1200\,ns\\
-      Path powers            & 0 / $-4$ / $-8$ / $-12$\,dB\\
-      \bottomrule
-    \end{tabular}
-    \IEEEnextcolumn[0.42]
-    \begin{itemize}
-      \item 4-tap Rayleigh channel, typical urban profile~\cite{3gpp_tr_38_901}.
-      \item Two scenarios kept separate to isolate the impairments:
-            \begin{itemize}
-              \item[(A)] time-invariant channel with radar echoes,
-              \item[(B)] time-varying channel with Doppler.
-            \end{itemize}
-      \item Sensing processes deterministic resources only: the pilot
-            subcarriers of OFDM and the FMCW block of OCDM-FMCW.
-    \end{itemize}
-  \end{IEEEtwocolumns}
-\end{frame}
+\section{Simulation Results - Communication}
+  \begin{frame}{Simulation setup}
+    \begin{IEEEtwocolumns}[0.54]
+      \footnotesize
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Parameter} & \textbf{Value}\\
+        \midrule
+        Carrier frequency      & 3.5\,GHz\\
+        Bandwidth              & 20\,MHz\\
+        Subcarriers / chirps   & 512\\
+        CP factor              & 1/4\\
+        Pilot ratio (OFDM)     & Comb, 12.5\%\\
+        Sensing array          & ULA, 8 elements\\
+        \midrule
+        Path delays            & 0 / 200 / 500 / 1200\,ns\\
+        Path powers            & 0 / $-4$ / $-8$ / $-12$\,dB\\
+        \bottomrule
+      \end{tabular}
+      \IEEEnextcolumn[0.42]
+      \begin{itemize}
+        \item 4-tap Rayleigh channel, typical urban profile~\cite{3gpp_tr_38_901}.
+        \item Two scenarios kept separate to isolate the impairments:
+              \begin{itemize}
+                \item[(A)] time-invariant channel with radar echoes,
+                \item[(B)] time-varying channel with Doppler.
+              \end{itemize}
+        \item Sensing processes deterministic resources only. The pilot subcarriers in the OFDM and the FMCW block for the OCDM-FMCW.
+      \end{itemize}
+    \end{IEEEtwocolumns}
+  \end{frame}
 
-\begin{frame}{Scenario A: echo interference}
-  \begin{IEEEtwocolumns}[0.46]
-    \centering
-    \includegraphics[width=\linewidth]{scenario2.pdf}
-    \IEEEnextcolumn[0.50]
-    \begin{itemize}
-      \item OCDM substantially outperforms OFDM for QPSK: the chirp
-            structure spreads each symbol over the whole band and collects
-            the multipath diversity.
-      \item The advantage is a change of \alert{slope}, not an offset.
-            16-QAM needs about 6\,dB more SNR for the same BER, so at a
-            common SNR the two curves have not yet separated; the
-            separation appears towards the right-hand edge.
-      \item Both waveforms flatten because the sensing echo imposes an
-            SINR ceiling independent of SNR.
-    \end{itemize}
-  \end{IEEEtwocolumns}
-\end{frame}
+  \begin{frame}{Scenario A: echo interference}
+    \begin{IEEEtwocolumns}[0.46]
+      \centering
+      \includegraphics[width=\linewidth]{scenario2.pdf}
+      \IEEEnextcolumn[0.50]
+      \begin{itemize}
+        \item OCDM outperforms OFDM for QPSK. The chirp structure collects the multipath diversity.
+        \item Both waveforms flatten because the sensing echo imposes an SINR ceiling independent of SNR.
+      \end{itemize}
+      \begin{equation*}
+        r(n) = \sum_{\ell=0}^{L-1} \underbrace{\sqrt{p_\ell} h_\ell s_{UE}(n-d_\ell)}_{\text{Uplink Comm.}} + \underbrace{\alpha e^{j\phi} s(n-D)}_{\text{Sensing Echo}} + w(n)
+      \end{equation*}
+    \end{IEEEtwocolumns}
+  \end{frame}
 
-\begin{frame}{Scenario B: high mobility}
-  \begin{IEEEtwocolumns}[0.46]
-    \centering
-    \includegraphics[width=\linewidth]{scenario3.pdf}
-    \IEEEnextcolumn[0.50]
-    \begin{itemize}
-      \item OCDM attains a lower BER than OFDM at \alert{every} velocity,
-            by up to three orders of magnitude for QPSK.
-      \item At 39\,kHz subcarrier spacing the Doppler shift at 500\,km/h is
-            about 4\% of the spacing, so the inter-carrier interference
-            stays below $-22$\,dB: orthogonality is not appreciably lost,
-            and the OFDM curves are nearly flat.
-      \item The residual degradation of both waveforms is governed by the
-            accuracy of the channel estimate rather than by ICI.
-    \end{itemize}
-  \end{IEEEtwocolumns}
-\end{frame}
-
-\IEEEdivider[Ambiguity function and range--Doppler--angle estimation]{Sensing Results}
+  \begin{frame}{Scenario B: high mobility}
+    \begin{IEEEtwocolumns}[0.46]
+      \centering
+      \includegraphics[width=\linewidth]{scenario3.pdf}
+      \IEEEnextcolumn[0.50]
+      \begin{itemize}
+        \item OCDM provides a lower BER than OFDM at every velocity.
+      \end{itemize}
+    \end{IEEEtwocolumns}
+  \end{frame}
 
 %% ------------------------------------------------------ sensing results
+\section{Simulation Results - Sensing}
 \begin{frame}{Ambiguity function}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.32\textwidth}
@@ -253,9 +225,7 @@
   \end{columns}
   \vskip0.8ex
   {\footnotesize
-   Pilot subcarriers form a comb in frequency; the resulting periodicity of
-   the sensing waveform produces range-ambiguity lobes. The dedicated FMCW
-   block is continuous in frequency and removes them.}
+    Comb pilots show up as range-ambiguity lobes. The FMCW block occupies the band without gaps, so the lobes never form.}
 \end{frame}
 
 \begin{frame}{Range, velocity and angle estimation}
@@ -280,22 +250,22 @@
    SNR $> 0$\,dB and converges to 3--4\,m/s in velocity.}
 \end{frame}
 
-\IEEEdivider{Conclusion}
-
-%% ----------------------------------------------------------- conclusion
-\begin{frame}{Conclusion}
-  \begin{itemize}
-    \item A hybrid OCDM-FMCW waveform is proposed for monostatic ISAC under
-          high mobility and radar-echo interference.
-    \item The OCDM component collects multipath diversity and delivers a
-          lower BER than OFDM under echo interference and across the whole
-          velocity range.
-    \item The FMCW block, generated by the same modulator, resolves the
-          range ambiguities and grating lobes inherent to pure pilot-based
-          sensing, and doubles as the channel-estimation pilot.
-    \item Detailed PAPR analysis and mitigation are deferred to future work.
-  \end{itemize}
-\end{frame}
+% \IEEEdivider{Conclusion}
+% 
+% ----------------------------------------------------------- conclusion
+% \begin{frame}{Conclusion}
+  % \begin{itemize}
+    % \item A hybrid OCDM-FMCW waveform is proposed for monostatic ISAC under
+          % high mobility and radar-echo interference.
+    % \item The OCDM component collects multipath diversity and delivers a
+          % lower BER than OFDM under echo interference and across the whole
+          % velocity range.
+    % \item The FMCW block, generated by the same modulator, resolves the
+          % range ambiguities and grating lobes inherent to pure pilot-based
+          % sensing, and doubles as the channel-estimation pilot.
+    % \item Detailed PAPR analysis and mitigation are deferred to future work.
+  % \end{itemize}
+% \end{frame}
 
 %% ---------------------------------------------------------- references
 \begin{frame}[allowframebreaks]{References}
@@ -303,6 +273,11 @@
 \end{frame}
 
 %% ------------------------------------------------------------ thank you
-\IEEEdivider[fatih.yildirim@ku.edu.tr]{Thank you}
+\begin{frame}
+  \begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{figures/ku-view.png}
+  \end{figure}
+\end{frame}
 
 \end{document}
