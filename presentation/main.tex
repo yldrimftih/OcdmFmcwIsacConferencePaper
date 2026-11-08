@@ -95,7 +95,7 @@
 \IEEEdivider[How can we address these limitations and improve the sensing performance at the same time?]{Waveform Design}
 
 %% --------------------------------------------------------------- OCDM
-\section{OCDM}
+\section{Proposed Waveform}
   \begin{frame}{OCDM: Orthogonal Chirp Division Multiplexing}
     \begin{IEEEtwocolumns}[0.56]
       \begin{itemize}
@@ -119,7 +119,7 @@
     \end{itemize}
   \end{frame}
 
-  \begin{frame}{Proposed Frame Structure}
+  \begin{frame}{Frame Structure}
     \centering
     \vskip0.5ex
     \rgOCDMFMCW
@@ -131,7 +131,7 @@
     \end{itemize}
   \end{frame}
 
-  \begin{frame}{Proposed Transceiver}
+  \begin{frame}{Transceiver}
     \centering
     \includegraphics[width=1\linewidth]{transceiver.pdf}
     \vskip1.8ex
@@ -199,56 +199,59 @@
       \IEEEnextcolumn[0.50]
       \begin{itemize}
         \item OCDM provides a lower BER than OFDM at every velocity.
+        \item OCDM has a bigger slope than OFDM because of channel aging. 
       \end{itemize}
     \end{IEEEtwocolumns}
   \end{frame}
 
 %% ------------------------------------------------------ sensing results
 \section{Simulation Results - Sensing}
-\begin{frame}{Ambiguity function}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.32\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{ofdm_af.pdf}\\[0.3ex]
-      {\scriptsize (a) OFDM}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{ocdm_pilot_comb_block_af.pdf}\\[0.3ex]
-      {\scriptsize (b) OCDM, comb and block pilots}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{ocdm_fmcw_af.pdf}\\[0.3ex]
-      {\scriptsize (c) proposed OCDM-FMCW}
-    \end{column}
-  \end{columns}
-  \vskip0.8ex
-  {\footnotesize
-    Comb pilots show up as range-ambiguity lobes. The FMCW block occupies the band without gaps, so the lobes never form.}
-\end{frame}
+  \begin{frame}{Ambiguity function}
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{ofdm_af.pdf}\\[0.3ex]
+        {\scriptsize (a) OFDM}
+      \end{column}
+      \begin{column}{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{ocdm_pilot_comb_block_af.pdf}\\[0.3ex]
+        {\scriptsize (b) OCDM: comb vs. block pilots}
+      \end{column}
+      \begin{column}{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{ocdm_fmcw_af.pdf}\\[0.3ex]
+        {\scriptsize (c) proposed OCDM-FMCW}
+      \end{column}
+    \end{columns}
+    \vskip2.5ex
+    \begin{itemize}
+      \item Periodic pilots create repeating range peaks, worst with comb spacing.
+      \item FMCW block leaves a single range peak, thumbtack AF.
+    \end{itemize}
+  \end{frame}
 
-\begin{frame}{Range, velocity and angle estimation}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.32\textwidth}
-      \centering\includegraphics[width=\linewidth]{range_rmse.pdf}\\[0.3ex]
-      {\scriptsize (a) range RMSE}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \centering\includegraphics[width=\linewidth]{velocity_rmse.pdf}\\[0.3ex]
-      {\scriptsize (b) velocity RMSE}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \centering\includegraphics[width=\linewidth]{angle_rmse.pdf}\\[0.3ex]
-      {\scriptsize (c) angle RMSE}
-    \end{column}
-  \end{columns}
-  \vskip0.8ex
-  {\footnotesize
-   Four targets at 30, 80, 150 and 300\,m with RCS of $-10$, $-5$, $-20$ and
-   $-15$\,dBsm. The proposed waveform reaches sub-meter range accuracy for
-   SNR $> 0$\,dB and converges to 3--4\,m/s in velocity.}
-\end{frame}
+  \begin{frame}{Range, velocity and angle estimation}
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.32\textwidth}
+        \centering\includegraphics[width=\linewidth]{range_rmse.pdf}\\[0.3ex]
+        {\scriptsize (a) range RMSE}
+      \end{column}
+      \begin{column}{0.32\textwidth}
+        \centering\includegraphics[width=\linewidth]{velocity_rmse.pdf}\\[0.3ex]
+        {\scriptsize (b) velocity RMSE}
+      \end{column}
+      \begin{column}{0.32\textwidth}
+        \centering\includegraphics[width=\linewidth]{angle_rmse.pdf}\\[0.3ex]
+        {\scriptsize (c) angle RMSE}
+      \end{column}
+    \end{columns}
+    \vskip0.8ex
+    \begin{itemize}
+      \item OFDM stays flat across SNR because it is limited by ambiguity, not by noise.
+      \item Proposed waveform converges to a resolution floor that is orders of magnitude lower.
+    \end{itemize}
+  \end{frame}
 
 % \IEEEdivider{Conclusion}
 % 
@@ -268,9 +271,10 @@
 % \end{frame}
 
 %% ---------------------------------------------------------- references
-\begin{frame}[allowframebreaks]{References}
-  \printbibliography[heading=none]
-\end{frame}
+\section{References}
+  \begin{frame}[allowframebreaks]{References}
+    \printbibliography[heading=none]
+  \end{frame}
 
 %% ------------------------------------------------------------ thank you
 \begin{frame}
